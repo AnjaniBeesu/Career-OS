@@ -21,6 +21,7 @@ async function startServer() {
   await ensureSecurityTables();
   const app = express();
   app.disable('x-powered-by');
+  app.set('etag', 'weak');
   app.set('trust proxy', 1);
   app.use((_req, res, next) => {
     const cspNonce = crypto.randomBytes(18).toString('base64');
