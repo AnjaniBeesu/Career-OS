@@ -3,7 +3,7 @@ import type { ImgHTMLAttributes } from 'react';
 type ResponsiveImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, 'srcSet'> & {
   src: string;
   avifSrcSet?: string;
-  webpSrcSet?: string;
+  webpSrcSet?: string;\n  fallbackSrcSet?: string;
   sizes?: string;
 };
 
@@ -20,7 +20,7 @@ export function ResponsiveImage({
     <picture>
       {avifSrcSet ? <source type="image/avif" srcSet={avifSrcSet} sizes={sizes} /> : null}
       {webpSrcSet ? <source type="image/webp" srcSet={webpSrcSet} sizes={sizes} /> : null}
-      <img {...imageProps} src={src} sizes={sizes} loading={loading} decoding={decoding} />
+      <img {...imageProps} src={src} srcSet={fallbackSrcSet} sizes={sizes} loading={loading} decoding={decoding} />
     </picture>
   );
 }
