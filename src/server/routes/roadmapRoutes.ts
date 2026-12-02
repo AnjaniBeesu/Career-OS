@@ -59,7 +59,7 @@ import {
   logActivity,
   recalculateReadinessScore,
 } from '../readiness.ts';
-import { authRateLimit, formatAiRouteError } from './routeUtils.ts';
+import { aiUsageLimit, authRateLimit, formatAiRouteError } from './routeUtils.ts';
 
 export function registerRoadmapRoutes(apiRouter: Router) {
   // ========================
@@ -181,7 +181,7 @@ export function registerRoadmapRoutes(apiRouter: Router) {
     }
   });
   
-  apiRouter.post('/roadmap/daily-plan', requireAuth, async (req: AuthRequest, res) => {
+  apiRouter.post('/roadmap/daily-plan', requireAuth, aiUsageLimit(), async (req: AuthRequest, res) => {
     try {
       const minutes = Math.min(480, Math.max(15, Number(req.body?.availableMinutes) || 120));
       const plan = await generateDailyPlan(req.dbUser!.id, minutes);
@@ -193,7 +193,7 @@ export function registerRoadmapRoutes(apiRouter: Router) {
     }
   });
   
-  apiRouter.post('/roadmap/recalibrate', requireAuth, async (req: AuthRequest, res) => {
+  apiRouter.post('/roadmap/recalibrate', requireAuth, aiUsageLimit(), async (req: AuthRequest, res) => {
     try {
       const reason = String(req.body?.reason || 'User requested roadmap progression update');
       const horizon = req.body?.horizon ? String(req.body.horizon) : undefined;
