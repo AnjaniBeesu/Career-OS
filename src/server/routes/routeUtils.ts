@@ -1,3 +1,4 @@
+import type { NextFunction, Response } from 'express';
 import { sql } from 'drizzle-orm';
 import { db } from '../../db/index.ts';
 import type { AuthRequest } from '../../middleware/auth.ts';
@@ -6,7 +7,7 @@ import { consumeAiQuota, consumeRateLimit } from '../securityStore.ts';
 let cleanupCounter = 0;
 
 export function authRateLimit(maxAttempts: number, windowMs: number) {
-  return async (req: AuthRequest, res: any, next: any) => {
+  return async (req: AuthRequest, res: Response, next: NextFunction) => {
     const ip = req.ip || req.socket.remoteAddress || 'unknown';
     try {
       const result = await consumeRateLimit(`auth-ip:${ip}:${req.baseUrl}${req.path}`, maxAttempts, windowMs);
