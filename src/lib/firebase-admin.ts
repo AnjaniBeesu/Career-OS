@@ -1,10 +1,12 @@
-import { initializeApp, getApps } from 'firebase-admin/app';
+import { initializeApp, getApps, applicationDefault } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import firebaseConfig from '../../firebase-applet-config.json';
 
+// On Cloud Run, Firebase Admin uses the service account's Application Default
+// Credentials. Local development can use GOOGLE_APPLICATION_CREDENTIALS.
 if (!getApps().length) {
   initializeApp({
-    projectId: firebaseConfig.projectId,
+    credential: applicationDefault(),
+    ...(process.env.VITE_FIREBASE_PROJECT_ID ? { projectId: process.env.VITE_FIREBASE_PROJECT_ID } : {}),
   });
 }
 
