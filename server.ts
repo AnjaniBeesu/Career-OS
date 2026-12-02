@@ -9,6 +9,7 @@ import { db } from './src/db/index.ts';
 import { integrations } from './src/db/schema.ts';
 import { apiRouter } from './src/server/routes.ts';
 import { ensureSecurityTables } from './src/server/securityStore.ts';
+import { encryptSecret } from './src/lib/secretEncryption.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -93,7 +94,7 @@ async function startServer() {
           .update(integrations)
           .set({
             username: ghUser.login || '',
-            accessToken: tokenData.access_token,
+            accessToken: encryptSecret(tokenData.access_token),
             status: 'connected',
             syncMode: 'oauth',
             lastSyncedAt: new Date(),
