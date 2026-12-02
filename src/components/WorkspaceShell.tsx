@@ -53,6 +53,20 @@ const NAV_ITEMS: { key: ModuleKey; label: string; short: string; icon: React.Rea
   { key: 'agent', label: '08. Career AI Agent', short: 'AI Agent', icon: <Bot className="w-4 h-4" /> },
 ];
 
+const prefetchModule = (key: ModuleKey) => {
+  switch (key) {
+    case 'discover': return import('./modules/DiscoverView.tsx');
+    case 'roadmap': return import('./modules/RoadmapView.tsx');
+    case 'learn': return import('./modules/LearnView.tsx');
+    case 'build': return import('./modules/BuildView.tsx');
+    case 'opportunities': return import('./modules/OpportunitiesView.tsx');
+    case 'identity': return import('./modules/IdentityView.tsx');
+    case 'jobs': return import('./modules/JobsView.tsx');
+    case 'agent': return import('./modules/AgentView.tsx');
+    default: return Promise.resolve();
+  }
+};
+
 export function WorkspaceShell() {
   const { apiFetch, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
@@ -166,6 +180,8 @@ export function WorkspaceShell() {
             return (
               <button
                 key={item.key}
+                onMouseEnter={() => { void prefetchModule(item.key); }}
+                onFocus={() => { void prefetchModule(item.key); }}
                 onClick={() => {
                   setActiveModule(item.key);
                   if (isMobile) setMobileMenuOpen(false);
