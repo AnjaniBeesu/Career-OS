@@ -1,3 +1,5 @@
+import { sql } from 'drizzle-orm';
+import { db } from '../../db/index.ts';
 import type { AuthRequest } from '../../middleware/auth.ts';
 import { consumeAiQuota, consumeRateLimit } from '../securityStore.ts';
 
@@ -20,11 +22,8 @@ export function authRateLimit(maxAttempts: number, windowMs: number) {
       cleanupCounter += 1;
       if (cleanupCounter % 100 === 0) {
         // Opportunistic cleanup; the index keeps this bounded and no cron service is required.
-        void import('drizzle-orm').then(({ sql }) =>
-          import('../../db/index.ts').then(({ db }) =>
-            db.execute(sql`DELETE FROM careeros_rate_limits WHERE reset_at < NOW() - INTERVAL '1 day'`)
-          )
-        ).catch((error) => console.error('Rate-limit cleanup failed:', error));
+        void db.execute(sql`DELETE FROM careeros_rate_limits WHERE reset_at < NOW() - INTERVAL '1 day'`)
+          .catch((error) => console.error('Rate-limit cleanup failed:', error));
       }
       return next();
     } catch (error) {
