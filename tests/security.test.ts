@@ -84,7 +84,7 @@ test('expensive AI endpoints enforce per-user daily quotas after authentication'
   ];
   const source = paths.map(read).join('\n');
   assert.match(source, /requireAuth, aiUsageLimit\(\)/);
-  assert.equal((source.match(/aiUsageLimit\(\)/g) || []).length >= 10, true);
+  assert.equal((source.match(/aiUsageLimit\(\)/g) || []).length >= 12, true);
 });
 
 test('registration cannot be enabled without configured email delivery', () => {
