@@ -6,9 +6,16 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf
 const auth = read('../src/components/AuthScreen.tsx');
 const workspace = read('../src/components/WorkspaceShell.tsx');
 const palette = read('../src/components/CommandPalette.tsx');
+const onboarding = read('../src/components/OnboardingWizard.tsx');
 const styles = read('../src/index.css');
 
 test('authentication inputs have programmatically associated labels', () => {
+  const inputIds = [...auth.matchAll(/\\bid="([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(new Set(inputIds).size, inputIds.length, 'input ids must be unique');
+  const labelTargets = [...auth.matchAll(/<label\\b[^>]*\\bhtmlFor="([^"]+)"/g)].map((match) => match[1]);
+  for (const target of labelTargets) {
+    assert.equal(labelTargets.filter((value) => value === target).length, 1, `label target ${target} must be unique`);
+  }
   for (const id of [
     'forgot-email',
     'reset-code',
@@ -46,4 +53,10 @@ test('command palette is a labelled modal with keyboard dismissal and focus cont
 test('global styles preserve visible keyboard focus and reduced-motion preferences', () => {
   assert.match(styles, /:focus-visible/);
   assert.match(styles, /prefers-reduced-motion: reduce/);
+});
+
+
+test('onboarding progress communicates the active step', () => {
+  assert.match(onboarding, /role="group" aria-label="Onboarding progress"/);
+  assert.match(onboarding, /aria-current={idx \+ 1 === step \? 'step' : undefined}/);
 });
