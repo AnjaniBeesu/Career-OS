@@ -235,7 +235,7 @@ export function OnboardingWizard({ onCompleted }: OnboardingWizardProps) {
         </div>
 
         {/* Step Progress Indicator */}
-        <div className="grid grid-cols-4 gap-2 mb-8">
+        <div role="group" aria-label="Onboarding progress" className="grid grid-cols-4 gap-2 mb-8">
           {steps.map((label, idx) => {
             const active = idx + 1 <= step;
             return (
@@ -243,6 +243,8 @@ export function OnboardingWizard({ onCompleted }: OnboardingWizardProps) {
                 key={label}
                 type="button"
                 onClick={() => setStep(idx + 1)}
+                aria-current={idx + 1 === step ? 'step' : undefined}
+                aria-label={`Step ${idx + 1}: ${label}`}
                 className="text-left group"
               >
                 <div
