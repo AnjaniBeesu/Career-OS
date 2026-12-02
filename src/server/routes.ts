@@ -20,6 +20,7 @@ import {
   users,
 } from '../db/schema.ts';
 import { ensureProfileExists } from '../db/users.ts';
+import { createGitHubOAuthState } from '../lib/oauthState.ts';
 import {
   AuthRequest,
   clearSessionCookie,
@@ -61,6 +62,33 @@ import {
 
 export const apiRouter = Router();
 
+const authRateBuckets = new Map<string, { count: number; resetAt: number }>();
+function authRateLimit(maxAttempts: number, windowMs: number) {
+  return (req: AuthRequest, res: any, next: any) => {
+    const now = Date.now();
+    const key = `${req.ip || req.socket.remoteAddress || 'unknown'}:${req.path}`;
+    const current = authRateBuckets.get(key);
+    if (!current || current.resetAt <= now) {
+      authRateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+      return next();
+    }
+    if (current.count >= maxAttempts) {
+      res.setHeader('Retry-After', String(Math.ceil((current.resetAt - now) / 1000)));
+      return res.status(429).json({ error: 'Too many attempts. Please wait before trying again.' });
+    }
+    current.count += 1;
+    return next();
+  };
+}
+
+// Opportunistically prune expired buckets so the in-process limiter stays bounded.
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, bucket] of authRateBuckets) {
+    if (bucket.resetAt <= now) authRateBuckets.delete(key);
+  }
+}, 5 * 60 * 1000).unref?.();
+
 function formatAiRouteError(error: any, fallback: string): { status: number; message: string } {
   const raw = String(error?.message || error || '').trim();
   if (!raw) return { status: 500, message: fallback };
@@ -86,7 +114,7 @@ apiRouter.get('/health', (_req, res) => {
 // ========================
 // AUTH ROUTES
 // ========================
-apiRouter.post('/auth/register', async (req, res) => {
+apiRouter.post('/auth/register', authRateLimit(5, 15 * 60 * 1000), async (req, res) => {
   try {
     const { email, password, name } = req.body || {};
     const cleanEmail = String(email || '').toLowerCase().trim();
@@ -138,7 +166,7 @@ apiRouter.post('/auth/register', async (req, res) => {
   }
 });
 
-apiRouter.post('/auth/login', async (req, res) => {
+apiRouter.post('/auth/login', authRateLimit(8, 15 * 60 * 1000), async (req, res) => {
   try {
     const { email, password } = req.body || {};
     const cleanEmail = String(email || '').toLowerCase().trim();
@@ -188,74 +216,18 @@ apiRouter.post('/auth/logout', (_req, res) => {
   res.json({ ok: true });
 });
 
-apiRouter.post('/auth/forgot-password', async (req, res) => {
-  try {
-    const cleanEmail = String(req.body?.email || '').toLowerCase().trim();
-    if (!cleanEmail) {
-      return res.status(400).json({ error: 'Email is required.' });
-    }
-    const rows = await db.select().from(users).where(eq(users.email, cleanEmail)).limit(1);
-    if (!rows.length || rows[0].authProvider !== 'email') {
-      return res.json({
-        ok: true,
-        message: 'If an email/password account exists for this address, a reset verification code has been issued.',
-      });
-    }
-
-    const resetCode = String(crypto.randomInt(100000, 999999));
-    const resetTokenHash = crypto.createHash('sha256').update(resetCode).digest('hex');
-    const expires = new Date(Date.now() + 1000 * 60 * 15);
-
-    await db
-      .update(users)
-      .set({ resetTokenHash, resetTokenExpiresAt: expires })
-      .where(eq(users.id, rows[0].id));
-
-    // Return verification status (note: in environments without SMTP relay configured, user can verify via issued one-time code or contact support)
-    res.json({
-      ok: true,
-      message: 'Verification code generated. Enter your verification code and new password below.',
-      demoResetCode: process.env.SMTP_HOST ? undefined : resetCode,
-    });
-  } catch (error) {
-    console.error('Forgot password error:', error);
-    res.status(500).json({ error: 'Failed to initiate password reset.' });
-  }
+apiRouter.post('/auth/forgot-password', authRateLimit(3, 60 * 60 * 1000), (_req, res) => {
+  // Never generate or return a reset code to the browser. A delivery provider must be
+  // configured before password recovery can be enabled safely.
+  res.status(503).json({
+    error: 'Password recovery is temporarily unavailable because email delivery is not configured. Contact support for account assistance.',
+  });
 });
 
-apiRouter.post('/auth/reset-password', async (req, res) => {
-  try {
-    const { email, code, newPassword } = req.body || {};
-    const cleanEmail = String(email || '').toLowerCase().trim();
-    if (!cleanEmail || !code || !newPassword || String(newPassword).length < 6) {
-      return res.status(400).json({ error: 'Valid email, 6-digit code, and 6+ character password are required.' });
-    }
-
-    const rows = await db.select().from(users).where(eq(users.email, cleanEmail)).limit(1);
-    if (!rows.length || !rows[0].resetTokenHash || !rows[0].resetTokenExpiresAt) {
-      return res.status(400).json({ error: 'Invalid or expired reset code.' });
-    }
-
-    if (new Date() > rows[0].resetTokenExpiresAt) {
-      return res.status(400).json({ error: 'Reset code has expired.' });
-    }
-
-    const providedHash = crypto.createHash('sha256').update(String(code).trim()).digest('hex');
-    if (providedHash !== rows[0].resetTokenHash) {
-      return res.status(400).json({ error: 'Invalid reset code.' });
-    }
-
-    const passwordHash = await hashPassword(String(newPassword));
-    await db
-      .update(users)
-      .set({ passwordHash, resetTokenHash: null, resetTokenExpiresAt: null })
-      .where(eq(users.id, rows[0].id));
-
-    res.json({ ok: true, message: 'Password updated. You can now sign in.' });
-  } catch (error) {
-    console.error('Reset password error:', error);
-    res.status(500).json({ error: 'Failed to reset password.' });
-  }
+apiRouter.post('/auth/reset-password', authRateLimit(5, 15 * 60 * 1000), (_req, res) => {
+  res.status(503).json({
+    error: 'Password recovery is temporarily unavailable because email delivery is not configured. Contact support for account assistance.',
+  });
 });
 
 apiRouter.get('/auth/me', requireAuth, async (req: AuthRequest, res) => {
@@ -1932,7 +1904,7 @@ apiRouter.get('/integrations/github/oauth-url', requireAuth, async (req: AuthReq
       error: 'GitHub OAuth client credentials are not configured. Use public username sync instead.',
     });
   }
-  const state = Buffer.from(JSON.stringify({ userId: req.dbUser!.id })).toString('base64url');
+  const state = createGitHubOAuthState(req.dbUser!.id);
   const redirectUri = `${process.env.APP_URL}/auth/github/callback`;
   const params = new URLSearchParams({
     client_id: process.env.GITHUB_CLIENT_ID,
