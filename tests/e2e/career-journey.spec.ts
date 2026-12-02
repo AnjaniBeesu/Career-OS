@@ -48,11 +48,6 @@ test('critical user journey: register, verify, login, roadmap, chat and logout',
   expect(roadmap.status).toBe(201);
   expect(roadmap.body.title).toBe('Playwright roadmap milestone');
 
-  await page.route('**/api/agent/chat', route => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({ conversationId: 1, message: { role: 'assistant', content: 'Mock AI response' }, actionsExecuted: [] }),
-  }));
   const chat = await page.evaluate(async () => {
     const response = await fetch('/api/agent/chat', {
       method: 'POST',
@@ -62,8 +57,15 @@ test('critical user journey: register, verify, login, roadmap, chat and logout',
     return { status: response.status, body: await response.json() };
   });
   expect(chat.status).toBe(200);
-  expect(chat.body.message.content).toBe('Mock AI response');
+  expect(chat.body.message.content).toContain('E2E mock response');
 
+  await page.getByRole('button', { name: /02\\. roadmap/i }).click();
+  await expect(page.getByRole('heading', { name: /what.s next/i })).toBeVisible();
+  axe = await new AxeBuilder({ page }).analyze();
+  expect(axe.violations).toEqual([]);
+
+  await page.getByRole('button', { name: /08\\. career ai agent/i }).click();
+  await expect(page.getByRole('heading', { name: /careeros ai strategist/i })).toBeVisible();
   axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations).toEqual([]);
 
