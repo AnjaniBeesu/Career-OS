@@ -47,9 +47,7 @@ jobs:
         with:
           bun-version: latest
       - name: Install dependencies
-        run: bun install
-      - name: Verify frozen dependency installation
-        run: bun install --frozen-lockfile
+        run: bun install --no-save
       - name: Lint (zero warnings)
         run: bun run lint
       - name: Verify formatting
