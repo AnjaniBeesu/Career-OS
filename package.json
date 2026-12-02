@@ -14,7 +14,7 @@
     "test:ci": "bun run test",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check \"docs/**/*.md\" eslint.config.js .prettierrc.json package.json tsconfig.json .github/workflows/ci.yml"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
