@@ -193,7 +193,6 @@ apiRouter.post('/auth/login', authRateLimit(8, 15 * 60 * 1000), async (req, res)
     const token = signSessionToken({ uid: user.uid, email: user.email });
     setSessionCookie(res, token);
     res.json({
-      token,
       user: {
         id: user.id,
         uid: user.uid,
