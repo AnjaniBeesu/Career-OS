@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Briefcase,
   CheckCircle2,
@@ -178,12 +178,16 @@ export function JobsView({
     }
   };
 
-  const filteredJobs = jobs.filter((j) => {
-    if (workModeFilter !== 'All' && !j.workMode.toLowerCase().includes(workModeFilter.toLowerCase())) {
-      return false;
-    }
-    return true;
-  });
+  const filteredJobs = useMemo(
+    () => jobs.filter((job) => (
+      workModeFilter === 'All' || job.workMode.toLowerCase().includes(workModeFilter.toLowerCase())
+    )),
+    [jobs, workModeFilter],
+  );
+  const savedExternalIds = useMemo(
+    () => new Set(applications.map((application) => application.externalId)),
+    [applications],
+  );
 
   return (
     <div className="space-y-8">
@@ -296,7 +300,7 @@ export function JobsView({
           ) : (
             <div className="grid md:grid-cols-2 gap-4">
               {filteredJobs.map((job) => {
-                const alreadySaved = applications.some((a) => a.externalId === job.externalId);
+                const alreadySaved = savedExternalIds.has(job.externalId);
                 return (
                   <article
                     key={job.externalId}
