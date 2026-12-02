@@ -1,65 +1,15 @@
-import crypto from 'crypto';
+
 import { Router } from 'express';
 import { and, desc, eq } from 'drizzle-orm';
 import { db } from '../../db/index.ts';
-import {
-  activities,
-  aiConversations,
-  aiMessages,
-  careerPaths,
-  integrations,
-  jobApplications,
-  learningItems,
-  milestones,
-  notifications,
-  profiles,
-  projects,
-  resumes,
-  savedOpportunities,
-  skills,
-  users,
-} from '../../db/schema.ts';
-import { ensureProfileExists } from '../../db/users.ts';
-import { createGitHubOAuthState } from '../../lib/oauthState.ts';
-import {
-  AuthRequest,
-  clearSessionCookie,
-  hashPassword,
-  requireAuth,
-  setSessionCookie,
-  signSessionToken,
-  verifyPassword,
-} from '../../middleware/auth.ts';
-import {
-  adviseProject,
-  analyzeJobMatchWithAI,
-  analyzeResumeWithAI,
-  enrichCareerPathsWithKeywords,
-  generateCareerDiscoveries,
-  generateDailyPlan,
-  generateInterviewPrepSession,
-  generateOnboardingCareerPlan,
-  normalizeHorizon,
-  optimizeLinkedInProfile,
-  parseResumeFile,
-  recalibrateRoadmap,
-  runCareerAgentChat,
-} from '../ai.ts';
-import {
-  discoverLiveOpportunities,
-  fetchExternalJobs,
-  fetchGitHubRepos,
-  fetchMicrosoftLearnResources,
-  getJobEcosystemLaunchers,
-  getOpportunityEcosystemLaunchers,
-  getVerifiedLearningCatalog,
-} from '../integrations.ts';
-import {
-  createNotification,
-  logActivity,
-  recalculateReadinessScore,
-} from '../readiness.ts';
-import { aiUsageLimit, authRateLimit, formatAiRouteError } from './routeUtils.ts';
+import { jobApplications, profiles, skills } from '../../db/schema.ts';
+
+
+import { AuthRequest, requireAuth } from '../../middleware/auth.ts';
+import { analyzeJobMatchWithAI, generateInterviewPrepSession } from '../ai.ts';
+import { fetchExternalJobs, getJobEcosystemLaunchers } from '../integrations.ts';
+import { logActivity, recalculateReadinessScore } from '../readiness.ts';
+import { aiUsageLimit, formatAiRouteError } from './routeUtils.ts';
 
 export function registerJobsRoutes(apiRouter: Router) {
   // ========================
