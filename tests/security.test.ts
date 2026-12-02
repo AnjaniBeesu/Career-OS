@@ -100,7 +100,7 @@ test('GitHub OAuth credentials are encrypted before persistence', () => {
   const integration = read('../src/server/routes/integrationRoutes.ts');
   const encryption = read('../src/lib/secretEncryption.ts');
   assert.match(server, /accessToken: encryptSecret\(tokenData\.access_token\)/);
-  assert.match(integration, /decryptSecret\(existing\[0\]\.accessToken\)/);
+  assert.match(integration, /decryptSecret\(storedAccessToken\)/);
   assert.match(encryption, /aes-256-gcm/);
   assert.match(encryption, /getAuthTag/);
 });
