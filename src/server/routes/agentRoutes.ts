@@ -59,7 +59,7 @@ import {
   logActivity,
   recalculateReadinessScore,
 } from '../readiness.ts';
-import { authRateLimit, formatAiRouteError } from './routeUtils.ts';
+import { aiUsageLimit, authRateLimit, formatAiRouteError } from './routeUtils.ts';
 
 export function registerAgentRoutes(apiRouter: Router) {
   // ========================
@@ -107,7 +107,7 @@ export function registerAgentRoutes(apiRouter: Router) {
     }
   });
   
-  apiRouter.post('/agent/chat', requireAuth, async (req: AuthRequest, res) => {
+  apiRouter.post('/agent/chat', requireAuth, aiUsageLimit(), async (req: AuthRequest, res) => {
     try {
       const userId = req.dbUser!.id;
       let { conversationId, message, attachment } = req.body || {};
