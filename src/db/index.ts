@@ -13,8 +13,20 @@ export const createPool = () => {
       user: process.env.SQL_USER,
       password: process.env.SQL_PASSWORD,
       database: process.env.SQL_DB_NAME,
-      max: 10,
-      connectionTimeoutMillis: 15000,
+      ...(process.env.SQL_DATABASE_URL
+        ? { connectionString: process.env.SQL_DATABASE_URL }
+        : {
+            host: process.env.SQL_HOST,
+            user: process.env.SQL_USER,
+            password: process.env.SQL_PASSWORD,
+            database: process.env.SQL_DB_NAME,
+          }),
+      max: Math.max(1, Number(process.env.SQL_POOL_MAX || 10)),
+      idleTimeoutMillis: Math.max(1000, Number(process.env.SQL_POOL_IDLE_TIMEOUT_MS || 30000)),
+      connectionTimeoutMillis: Math.max(1000, Number(process.env.SQL_POOL_CONNECTION_TIMEOUT_MS || 15000)),
+      maxLifetimeSeconds: Math.max(60, Number(process.env.SQL_POOL_MAX_LIFETIME_SECONDS || 1800)),
+      keepAlive: true,
+      allowExitOnIdle: process.env.NODE_ENV === 'test',
     });
 
     global._postgresPool.on('error', (err) => {
