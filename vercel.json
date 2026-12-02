@@ -19,7 +19,7 @@
       ]
     },
     {
-      "source": "/(.*)\\.(avif|webp|png|jpg|jpeg|svg|woff2)",
+      "source": "/optimized/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
