@@ -1,65 +1,15 @@
-import crypto from 'crypto';
+
 import { Router } from 'express';
 import { and, desc, eq } from 'drizzle-orm';
 import { db } from '../../db/index.ts';
-import {
-  activities,
-  aiConversations,
-  aiMessages,
-  careerPaths,
-  integrations,
-  jobApplications,
-  learningItems,
-  milestones,
-  notifications,
-  profiles,
-  projects,
-  resumes,
-  savedOpportunities,
-  skills,
-  users,
-} from '../../db/schema.ts';
-import { ensureProfileExists } from '../../db/users.ts';
-import { createGitHubOAuthState } from '../../lib/oauthState.ts';
-import {
-  AuthRequest,
-  clearSessionCookie,
-  hashPassword,
-  requireAuth,
-  setSessionCookie,
-  signSessionToken,
-  verifyPassword,
-} from '../../middleware/auth.ts';
-import {
-  adviseProject,
-  analyzeJobMatchWithAI,
-  analyzeResumeWithAI,
-  enrichCareerPathsWithKeywords,
-  generateCareerDiscoveries,
-  generateDailyPlan,
-  generateInterviewPrepSession,
-  generateOnboardingCareerPlan,
-  normalizeHorizon,
-  optimizeLinkedInProfile,
-  parseResumeFile,
-  recalibrateRoadmap,
-  runCareerAgentChat,
-} from '../ai.ts';
-import {
-  discoverLiveOpportunities,
-  fetchExternalJobs,
-  fetchGitHubRepos,
-  fetchMicrosoftLearnResources,
-  getJobEcosystemLaunchers,
-  getOpportunityEcosystemLaunchers,
-  getVerifiedLearningCatalog,
-} from '../integrations.ts';
-import {
-  createNotification,
-  logActivity,
-  recalculateReadinessScore,
-} from '../readiness.ts';
-import { authRateLimit, formatAiRouteError } from './routeUtils.ts';
+import { savedOpportunities } from '../../db/schema.ts';
+
+
+import { AuthRequest, requireAuth } from '../../middleware/auth.ts';
+
+import { discoverLiveOpportunities, getOpportunityEcosystemLaunchers } from '../integrations.ts';
+import { logActivity } from '../readiness.ts';
+
 
 export function registerOpportunitiesRoutes(apiRouter: Router) {
   // ========================
