@@ -59,7 +59,7 @@ import {
   logActivity,
   recalculateReadinessScore,
 } from '../readiness.ts';
-import { authRateLimit, formatAiRouteError } from './routeUtils.ts';
+import { aiUsageLimit, authRateLimit, formatAiRouteError } from './routeUtils.ts';
 
 export function registerJobsRoutes(apiRouter: Router) {
   // ========================
@@ -193,7 +193,7 @@ export function registerJobsRoutes(apiRouter: Router) {
     }
   });
   
-  apiRouter.post('/jobs/match-analyze', requireAuth, async (req: AuthRequest, res) => {
+  apiRouter.post('/jobs/match-analyze', requireAuth, aiUsageLimit(), async (req: AuthRequest, res) => {
     try {
       const userId = req.dbUser!.id;
       const { applicationId, role, company, description, requiredSkills } = req.body || {};
@@ -229,7 +229,7 @@ export function registerJobsRoutes(apiRouter: Router) {
     }
   });
   
-  apiRouter.post('/jobs/interview-prep', requireAuth, async (req: AuthRequest, res) => {
+  apiRouter.post('/jobs/interview-prep', requireAuth, aiUsageLimit(), async (req: AuthRequest, res) => {
     try {
       const { role, company, mode = 'technical', userAnswer, questionAsked } = req.body || {};
       const result = await generateInterviewPrepSession(
