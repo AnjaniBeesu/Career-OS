@@ -39,7 +39,7 @@ export function aiUsageLimit(dailyLimit = 40) {
       res.setHeader('X-AI-Quota-Reset', quota.resetAt);
       if (!quota.allowed) {
         return res.status(429).json({
-          error: 'Daily AI usage limit reached. Your quota resets at midnight UTC.',
+          error: 'Daily AI usage limit reached. Your quota resets at the next daily boundary.',
           resetAt: quota.resetAt,
         });
       }
