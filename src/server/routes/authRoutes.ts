@@ -29,6 +29,7 @@ import {
   setSessionCookie,
   signSessionToken,
   verifyPassword,
+  revokeSessionFromRequest,
 } from '../../middleware/auth.ts';
 import {
   adviseProject,
@@ -101,7 +102,7 @@ export function registerAuthRoutes(apiRouter: Router) {
   
       const user = inserted[0];
       const profile = await ensureProfileExists(user.id, user.name);
-      const token = signSessionToken({ uid: user.uid, email: user.email });
+      const token = await signSessionToken({ uid: user.uid, email: user.email });
       setSessionCookie(res, token);
       res.status(201).json({
         user: {
@@ -164,9 +165,15 @@ export function registerAuthRoutes(apiRouter: Router) {
     }
   });
   
-  apiRouter.post('/auth/logout', (_req, res) => {
-    clearSessionCookie(res);
-    res.json({ ok: true });
+  apiRouter.post('/auth/logout', async (req, res) => {
+    try {
+      await revokeSessionFromRequest(req);
+      clearSessionCookie(res);
+      res.json({ ok: true });
+    } catch (error) {
+      console.error('Logout session revocation failed:', error);
+      return res.status(503).json({ error: 'Could not securely revoke the session. Please retry.' });
+    }
   });
   
   apiRouter.post('/auth/forgot-password', authRateLimit(3, 60 * 60 * 1000), (_req, res) => {
