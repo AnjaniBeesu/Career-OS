@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { createPool, db } from '../src/db/index.ts';
-import { consumeAiQuota, consumeRateLimit, ensureSecurityTables, revokeStoredSession } from '../src/server/securityStore.ts';
+import { consumeAiQuota, consumeRateLimit, ensureSecurityTables, isSessionActive, revokeStoredSession } from '../src/server/securityStore.ts';
 
 const enabled = process.env.RUN_DB_INTEGRATION === 'true';
 const uid = `security-test-${crypto.randomUUID()}`;
@@ -61,7 +61,9 @@ test('session revocation is persisted in the shared database', { skip: !enabled 
     INSERT INTO careeros_sessions (session_id, user_uid, expires_at)
     VALUES (${sessionId}, ${uid}, NOW() + INTERVAL '1 day')
   `);
+  assert.equal(await isSessionActive(sessionId, uid), true);
   await revokeStoredSession(sessionId, uid);
+  assert.equal(await isSessionActive(sessionId, uid), false);
   const result = await db.execute(sql`
     SELECT revoked_at FROM careeros_sessions
     WHERE session_id = ${sessionId} AND user_uid = ${uid}
