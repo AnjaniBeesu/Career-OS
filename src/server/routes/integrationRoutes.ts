@@ -248,7 +248,9 @@ export function registerIntegrationRoutes(apiRouter: Router) {
         error: 'GitHub OAuth client credentials are not configured. Use public username sync instead.',
       });
     }
-    const state = createGitHubOAuthState(req.dbUser!.id);
+    const browserBinding = crypto.randomBytes(32).toString('base64url');
+    res.cookie('careeros_github_oauth_binding', browserBinding, { httpOnly: true, secure: true, sameSite: 'lax', path: '/auth/github/callback', maxAge: 10 * 60 * 1000 });
+    const state = createGitHubOAuthState(req.dbUser!.id, browserBinding);
     const redirectUri = `${process.env.APP_URL}/auth/github/callback`;
     const params = new URLSearchParams({
       client_id: process.env.GITHUB_CLIENT_ID,
