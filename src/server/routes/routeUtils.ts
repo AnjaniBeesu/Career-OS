@@ -57,18 +57,20 @@ export function aiUsageLimit(dailyLimit = 40) {
 }
 
 export function formatAiRouteError(error: unknown, fallback: string): { status: number; message: string } {
-  const raw = String((error as { message?: unknown })?.message || error || '').toLowerCase();
-  if (raw.includes('permission_denied') || raw.includes('api_key_invalid') || raw.includes('403')) {
-    return { status: 502, message: `${fallback} The AI provider rejected the request. Please contact support if the issue persists.` };
+  const raw = String((error as { message?: unknown })?.message || error || '').trim();
+  if (!raw) return { status: 500, message: fallback };
+
+  if (raw.includes('PERMISSION_DENIED') || raw.includes('API_KEY_INVALID') || raw.includes('403')) {
+    return { status: 502, message: `${fallback} (AI service authorization/key issue: ${raw.slice(0, 180)})` };
   }
-  if (raw.includes('unavailable') || raw.includes('503') || raw.includes('high demand') || raw.includes('timed out')) {
-    return { status: 503, message: `${fallback} The AI service is temporarily unavailable. Please retry shortly.` };
+  if (raw.includes('UNAVAILABLE') || raw.includes('503') || raw.includes('high demand') || raw.includes('timed out')) {
+    return { status: 503, message: `${fallback} (AI service temporarily busy — please retry: ${raw.slice(0, 700)})` };
   }
-  if (raw.includes('resource_exhausted') || raw.includes('429')) {
-    return { status: 429, message: 'The AI usage limit has been reached. Please retry later.' };
+  if (raw.includes('RESOURCE_EXHAUSTED') || raw.includes('429')) {
+    return { status: 429, message: `${fallback} (AI rate/quota limit reached, please retry shortly)` };
   }
-  if (raw.includes('not_found') || raw.includes('404')) {
-    return { status: 502, message: `${fallback} The AI service endpoint is unavailable.` };
+  if (raw.includes('NOT_FOUND') || raw.includes('404')) {
+    return { status: 502, message: `${fallback} (Model/endpoint issue: ${raw.slice(0, 400)})` };
   }
-  return { status: 500, message: fallback };
+  return { status: 500, message: `${fallback} (${raw.slice(0, 500)})` };
 }

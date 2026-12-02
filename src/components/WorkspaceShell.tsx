@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Bell,
   Bot,
@@ -25,16 +25,16 @@ import { useAuth } from '../context/AuthContext.tsx';
 import { useTheme } from '../context/ThemeContext.tsx';
 import type { DashboardPayload, ModuleKey } from '../types/careeros.ts';
 import { CommandPalette } from './CommandPalette.tsx';
-const PublicPortfolioView = lazy(() => import('./PublicPortfolioView.tsx').then((module) => ({ default: module.PublicPortfolioView })));
-const AgentView = lazy(() => import('./modules/AgentView.tsx').then((module) => ({ default: module.AgentView })));
-const BuildView = lazy(() => import('./modules/BuildView.tsx').then((module) => ({ default: module.BuildView })));
-const DashboardView = lazy(() => import('./modules/DashboardView.tsx').then((module) => ({ default: module.DashboardView })));
-const DiscoverView = lazy(() => import('./modules/DiscoverView.tsx').then((module) => ({ default: module.DiscoverView })));
-const IdentityView = lazy(() => import('./modules/IdentityView.tsx').then((module) => ({ default: module.IdentityView })));
-const JobsView = lazy(() => import('./modules/JobsView.tsx').then((module) => ({ default: module.JobsView })));
-const LearnView = lazy(() => import('./modules/LearnView.tsx').then((module) => ({ default: module.LearnView })));
-const OpportunitiesView = lazy(() => import('./modules/OpportunitiesView.tsx').then((module) => ({ default: module.OpportunitiesView })));
-const RoadmapView = lazy(() => import('./modules/RoadmapView.tsx').then((module) => ({ default: module.RoadmapView })));
+import { PublicPortfolioView } from './PublicPortfolioView.tsx';
+import { AgentView } from './modules/AgentView.tsx';
+import { BuildView } from './modules/BuildView.tsx';
+import { DashboardView } from './modules/DashboardView.tsx';
+import { DiscoverView } from './modules/DiscoverView.tsx';
+import { IdentityView } from './modules/IdentityView.tsx';
+import { JobsView } from './modules/JobsView.tsx';
+import { LearnView } from './modules/LearnView.tsx';
+import { OpportunitiesView } from './modules/OpportunitiesView.tsx';
+import { RoadmapView } from './modules/RoadmapView.tsx';
 
 const NAV_ITEMS: { key: ModuleKey; label: string; short: string; icon: React.ReactNode }[] = [
   { key: 'dashboard', label: 'Command Center', short: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
@@ -47,10 +47,6 @@ const NAV_ITEMS: { key: ModuleKey; label: string; short: string; icon: React.Rea
   { key: 'jobs', label: '07. Internships & Jobs', short: 'Jobs', icon: <Briefcase className="w-4 h-4" /> },
   { key: 'agent', label: '08. Career AI Agent', short: 'AI Agent', icon: <Bot className="w-4 h-4" /> },
 ];
-
-function ModuleLoading() {
-  return <div className="min-h-48 flex items-center justify-center text-xs text-[#82766E] dark:text-[#A0A0A0]" role="status" aria-live="polite">Loading module…</div>;
-}
 
 export function WorkspaceShell() {
   const { apiFetch, logout } = useAuth();
@@ -114,10 +110,10 @@ export function WorkspaceShell() {
 
   if (viewingPortfolio && dashboard?.profile?.portfolioSlug) {
     return (
-      <Suspense fallback={<ModuleLoading />}><PublicPortfolioView
+      <PublicPortfolioView
         slug={dashboard.profile.portfolioSlug}
         onBack={() => setViewingPortfolio(false)}
-      /></Suspense>
+      />
     );
   }
 
@@ -377,7 +373,6 @@ export function WorkspaceShell() {
               </button>
             </div>
           ) : (
-            <Suspense fallback={<ModuleLoading />}>
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeModule}
@@ -430,7 +425,6 @@ export function WorkspaceShell() {
                 {activeModule === 'agent' && <AgentView onDataChanged={loadDashboard} />}
               </motion.div>
             </AnimatePresence>
-            </Suspense>
           )}
         </main>
       </div>

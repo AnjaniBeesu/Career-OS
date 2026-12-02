@@ -17,8 +17,6 @@ export async function ensureSecurityTables(): Promise<void> {
       expires_at TIMESTAMPTZ NOT NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
-    CREATE INDEX IF NOT EXISTS careeros_email_verifications_expiry_idx
-      ON careeros_email_verifications (expires_at);
     CREATE TABLE IF NOT EXISTS careeros_sessions (
       session_id TEXT PRIMARY KEY,
       user_uid TEXT NOT NULL,
@@ -36,18 +34,12 @@ export async function ensureSecurityTables(): Promise<void> {
     );
     CREATE INDEX IF NOT EXISTS careeros_rate_limits_reset_idx
       ON careeros_rate_limits (reset_at);
-    CREATE INDEX IF NOT EXISTS careeros_rate_limits_reset_idx
-      ON careeros_rate_limits (reset_at);
     CREATE TABLE IF NOT EXISTS careeros_ai_usage (
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       usage_date DATE NOT NULL DEFAULT CURRENT_DATE,
       request_count INTEGER NOT NULL DEFAULT 0,
       PRIMARY KEY (user_id, usage_date)
     );
-    DELETE FROM careeros_email_verifications WHERE expires_at < NOW();
-    DELETE FROM careeros_sessions WHERE expires_at < NOW() OR revoked_at < NOW() - INTERVAL '30 days';
-    DELETE FROM careeros_rate_limits WHERE reset_at < NOW() - INTERVAL '1 day';
-    DELETE FROM careeros_ai_usage WHERE usage_date < CURRENT_DATE - 90;
   `));
 }
 
