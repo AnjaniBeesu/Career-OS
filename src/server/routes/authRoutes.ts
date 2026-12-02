@@ -143,14 +143,13 @@ export function registerAuthRoutes(apiRouter: Router) {
     try {
       const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
       const result = await db.execute(sql`
-        SELECT user_id FROM careeros_email_verifications
+        DELETE FROM careeros_email_verifications
         WHERE token_hash = ${tokenHash} AND expires_at > NOW()
-        LIMIT 1
+        RETURNING user_id
       `);
       const userId = Number((result.rows[0] as { user_id: number } | undefined)?.user_id);
       if (!userId) return res.status(400).send('This verification link is invalid or has expired. Request a new one from CareerOS.');
       await db.execute(sql`UPDATE users SET email_verified = TRUE WHERE id = ${userId} AND auth_provider = 'email'`);
-      await db.execute(sql`DELETE FROM careeros_email_verifications WHERE user_id = ${userId}`);
       const userRows = await db.select({ id: users.id, name: users.name }).from(users).where(eq(users.id, userId)).limit(1);
       if (userRows[0]) await ensureProfileExists(userRows[0].id, userRows[0].name);
       return res.status(200).send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Email verified | CareerOS</title><body style="font-family:system-ui;max-width:560px;margin:12vh auto;padding:24px;line-height:1.6"><h1>Email verified</h1><p>Your CareerOS account is activated. You can close this page and sign in.</p><a href="/">Return to CareerOS</a></body></html>');
