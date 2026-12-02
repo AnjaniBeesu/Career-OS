@@ -58,6 +58,8 @@ jobs:
         run: bun run test:ci
       - name: TypeScript validation
         run: bun run typecheck
+      - name: Generate responsive image variants
+        run: bun run images:optimize
       - name: Production build
         run: bun run build
       - name: Enforce bundle-size budgets
