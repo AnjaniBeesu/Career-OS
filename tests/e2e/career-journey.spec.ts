@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { createGitHubOAuthState } from '../../src/lib/oauthState.ts';
 
 test('critical user journey: register, verify, login, roadmap, chat and logout', async ({ page, request }) => {
   const email = `e2e-${Date.now()}@careeros.test`;
@@ -68,6 +69,22 @@ test('critical user journey: register, verify, login, roadmap, chat and logout',
   await expect(page.getByRole('heading', { name: /careeros ai strategist/i })).toBeVisible();
   axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations).toEqual([]);
+
+  const account = await page.evaluate(async () => (await (await fetch('/api/auth/me')).json()).user);
+  const browserBinding = 'e2e-browser-binding-secret-with-enough-entropy';
+  const oauthState = createGitHubOAuthState(account.id, browserBinding);
+  await page.context().addCookies([{
+    name: 'careeros_github_oauth_binding',
+    value: browserBinding,
+    url: 'http://127.0.0.1:3000',
+    path: '/auth/github/callback',
+    httpOnly: true,
+    secure: true,
+    sameSite: 'Lax',
+  }]);
+  await page.goto(`/auth/github/callback?code=mock-code&state=${encodeURIComponent(oauthState)}`);
+  await expect(page.getByText(/github connected successfully/i)).toBeVisible();
+  await expect(page.getByText(/window will close automatically/i)).toBeVisible();
 
   const logoutStatus = await page.evaluate(async () => (await fetch('/api/auth/logout', {
     method: 'POST',
