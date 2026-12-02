@@ -20,6 +20,7 @@ import {
   users,
 } from '../../db/schema.ts';
 import { ensureProfileExists } from '../../db/users.ts';
+import { decryptSecret } from '../../lib/secretEncryption.ts';
 import { createGitHubOAuthState } from '../../lib/oauthState.ts';
 import {
   AuthRequest,
@@ -100,7 +101,7 @@ export function registerIntegrationRoutes(apiRouter: Router) {
         .where(and(eq(integrations.userId, userId), eq(integrations.provider, 'github')))
         .limit(1);
   
-      const accessToken = existing[0]?.accessToken || undefined;
+      const accessToken = existing[0]?.accessToken ? decryptSecret(existing[0].accessToken) : undefined;
       const targetUsername = username || existing[0]?.username;
       if (!targetUsername && !accessToken) {
         return res.status(400).json({ error: 'GitHub username is required for public repository sync.' });
