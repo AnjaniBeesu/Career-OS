@@ -128,7 +128,7 @@ function isMutatingMethod(method: string): boolean {
   return ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method.toUpperCase());
 }
 
-function hasValidCsrfSignal(req: Request): boolean {
+export function hasValidCsrfSignal(req: Request): boolean {
   const requestedWith = req.headers['x-requested-with'];
   if (typeof requestedWith === 'string' && requestedWith.trim().length > 0) {
     return true;
