@@ -40,16 +40,6 @@ function ModuleLoading() {
   return <div className="min-h-48 flex items-center justify-center text-xs text-[#82766E] dark:text-[#A0A0A0]" role="status" aria-live="polite">Loading module…</div>;
 }
 
-import { PublicPortfolioView } from './PublicPortfolioView.tsx';
-import { AgentView } from './modules/AgentView.tsx';
-import { BuildView } from './modules/BuildView.tsx';
-import { DashboardView } from './modules/DashboardView.tsx';
-import { DiscoverView } from './modules/DiscoverView.tsx';
-import { IdentityView } from './modules/IdentityView.tsx';
-import { JobsView } from './modules/JobsView.tsx';
-import { LearnView } from './modules/LearnView.tsx';
-import { OpportunitiesView } from './modules/OpportunitiesView.tsx';
-import { RoadmapView } from './modules/RoadmapView.tsx';
 
 const NAV_ITEMS: { key: ModuleKey; label: string; short: string; icon: React.ReactNode }[] = [
   { key: 'dashboard', label: 'Command Center', short: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
