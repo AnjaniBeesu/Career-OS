@@ -12,6 +12,7 @@ export function ResponsiveImage({
   src,
   avifSrcSet,
   webpSrcSet,
+  fallbackSrcSet,
   sizes = '(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 1200px',
   loading = 'lazy',
   decoding = 'async',
