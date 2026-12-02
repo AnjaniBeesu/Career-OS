@@ -1,5 +1,7 @@
 # CareerOS — Your Career, Connected.
 
+![Codecov](https://codecov.io/gh/AnjaniBeesu/Career-OS/branch/main/graph/badge.svg?token=CAREEROS_PUBLIC_BADGE)
+
 **From career uncertainty to a structured, actionable career journey.**
 
 CareerOS is an AI-powered career development platform built for **Hack2Skill × Prompt War**, developed using **Google AI Studio and Gemini**.
