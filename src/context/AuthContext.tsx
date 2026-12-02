@@ -9,7 +9,7 @@ interface AuthContextValue {
   loading: boolean;
   signInWithGoogle: () => Promise<void>;
   loginWithEmail: (email: string, password: string) => Promise<void>;
-  registerWithEmail: (name: string, email: string, password: string) => Promise<void>;
+  registerWithEmail: (name: string, email: string, password: string) => Promise<boolean>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
   apiFetch: <T = any>(url: string, options?: RequestInit) => Promise<T>;
@@ -153,7 +153,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const registerWithEmail = async (name: string, email: string, password: string) => {
+  const registerWithEmail = async (name: string, email: string, password: string): Promise<boolean> => {
     const res = await fetch('/api/auth/register', {
       method: 'POST',
       headers: {
@@ -171,6 +171,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       data = { error: text };
     }
     if (!res.ok) throw new Error(data.error || 'Registration failed');
+    if (data.verificationRequired) return true;
 
     firebaseUserRef.current = null;
     memoryTokenRef.current = null;
@@ -181,6 +182,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } else {
       await refreshSession(true);
     }
+    return false;
   };
 
   const logout = async () => {
