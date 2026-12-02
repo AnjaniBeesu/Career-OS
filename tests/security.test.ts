@@ -7,7 +7,8 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf
 test('Firebase identities require a verified email before database synchronization', () => {
   const auth = read('../src/middleware/auth.ts');
   assert.match(auth, /decodedToken\.email_verified !== true/);
-  assert.match(auth, /emailVerified/);
+  const users = read('../src/db/users.ts');
+  assert.match(users, /emailVerified/);
 });
 
 test('email collisions cannot silently replace an existing account UID', () => {
