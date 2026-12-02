@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { Request, Response, NextFunction } from 'express';
 import { eq, sql } from 'drizzle-orm';
-import { revokeStoredSession } from '../server/securityStore.ts';
+import { isSessionActive, revokeStoredSession } from '../server/securityStore.ts';
 import { adminAuth } from '../lib/firebase-admin.ts';
 import { db } from '../db/index.ts';
 import { users } from '../db/schema.ts';
@@ -197,8 +197,8 @@ export const requireAuth = async (
       if (!payload) {
         return res.status(401).json({ error: 'Unauthorized: Session expired or invalid' });
       }
-      const sessionRows = await db.execute(sql`SELECT session_id FROM careeros_sessions WHERE session_id = ${payload.sid} AND user_uid = ${payload.uid} AND revoked_at IS NULL AND expires_at > NOW() LIMIT 1`);
-      if (!sessionRows.rows.length) {
+      const sessionActive = await isSessionActive(payload.sid, payload.uid);
+      if (!sessionActive) {
         return res.status(401).json({ error: 'Unauthorized: Session has been revoked or expired' });
       }
       const rows = await db
