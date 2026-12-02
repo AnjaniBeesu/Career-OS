@@ -58,7 +58,7 @@ test('sessions are stored, checked, and revoked server-side', () => {
   const store = read('../src/server/securityStore.ts');
   const routes = read('../src/server/routes/authRoutes.ts');
   assert.match(auth, /INSERT INTO careeros_sessions/);
-  assert.match(auth, /revoked_at IS NULL/);
+  assert.match(store, /revoked_at IS NULL/);
   assert.match(routes, /revokeSessionFromRequest/);
   assert.match(store, /UPDATE careeros_sessions/);
 });
