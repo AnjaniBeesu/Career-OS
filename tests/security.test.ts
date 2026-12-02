@@ -81,6 +81,7 @@ test('expensive AI endpoints enforce per-user daily quotas after authentication'
     '../src/server/routes/projectsRoutes.ts',
     '../src/server/routes/jobsRoutes.ts',
     '../src/server/routes/identityRoutes.ts',
+    '../src/server/routes/dashboardRoutes.ts',
   ];
   const source = paths.map(read).join('\n');
   assert.match(source, /requireAuth, aiUsageLimit\(\)/);
