@@ -7,9 +7,14 @@ export function authRateLimit(maxAttempts: number, windowMs: number) {
   return async (req: AuthRequest, res: any, next: any) => {
     const ip = req.ip || req.socket.remoteAddress || 'unknown';
     try {
-      const result = await consumeRateLimit(`auth:${ip}:${req.baseUrl}${req.path}`, maxAttempts, windowMs);
-      if (!result.allowed) {
-        res.setHeader('Retry-After', String(result.retryAfterSeconds));
+      const result = await consumeRateLimit(`auth-ip:${ip}:${req.baseUrl}${req.path}`, maxAttempts, windowMs);
+      const email = typeof req.body?.email === 'string' ? req.body.email.toLowerCase().trim().slice(0, 254) : '';
+      const accountResult = email
+        ? await consumeRateLimit(`auth-account:${req.path}:${email}`, maxAttempts, windowMs)
+        : { allowed: true, retryAfterSeconds: result.retryAfterSeconds };
+      if (!result.allowed || !accountResult.allowed) {
+        const retryAfter = Math.max(result.allowed ? 0 : result.retryAfterSeconds, accountResult.allowed ? 0 : accountResult.retryAfterSeconds);
+        res.setHeader('Retry-After', String(retryAfter));
         return res.status(429).json({ error: 'Too many attempts. Please wait before trying again.' });
       }
       cleanupCounter += 1;
