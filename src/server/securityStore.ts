@@ -9,6 +9,14 @@ import { db } from '../db/index.ts';
  */
 export async function ensureSecurityTables(): Promise<void> {
   await db.execute(sql.raw(`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT FALSE;
+    UPDATE users SET email_verified = TRUE WHERE auth_provider <> 'email';
+    CREATE TABLE IF NOT EXISTS careeros_email_verifications (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      token_hash TEXT NOT NULL UNIQUE,
+      expires_at TIMESTAMPTZ NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
     CREATE TABLE IF NOT EXISTS careeros_sessions (
       session_id TEXT PRIMARY KEY,
       user_uid TEXT NOT NULL,
