@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import express from 'express';
 import path from 'path';
+import crypto from 'crypto';
+import { consumeGitHubOAuthState } from './src/lib/oauthState.ts';
 import { fileURLToPath } from 'url';
 import { and, eq } from 'drizzle-orm';
 import { db } from './src/db/index.ts';
@@ -12,9 +14,9 @@ const __dirname = path.dirname(__filename);
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT || 3000);
 
-  app.use(express.json({ limit: '12mb' }));
+  app.use(express.json({ limit: '8mb' }));
 
   // Mount API routes
   app.use('/api', apiRouter);
@@ -26,8 +28,9 @@ async function startServer() {
       if (!code || !state || !process.env.GITHUB_CLIENT_ID || !process.env.GITHUB_CLIENT_SECRET) {
         return res.status(400).send('Missing GitHub OAuth code or configuration.');
       }
-      const parsedState = JSON.parse(Buffer.from(String(state), 'base64url').toString('utf8'));
-      const userId = Number(parsedState.userId);
+      const parsedState = consumeGitHubOAuthState(String(state));
+      if (!parsedState) return res.status(400).send('Invalid or expired GitHub OAuth state. Restart the connection flow.');
+      const userId = parsedState.userId;
 
       const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
         method: 'POST',
@@ -87,7 +90,7 @@ async function startServer() {
       res.send(`<!doctype html><html><body style="background:#0A0A0A;color:#fff;font-family:sans-serif;padding:24px;">
         <script>
           if (window.opener) {
-            window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', provider: 'github' }, '*');
+            window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', provider: 'github' }, window.location.origin);
             window.close();
           } else {
             window.location.href = '/';
