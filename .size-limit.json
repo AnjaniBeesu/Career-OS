@@ -1,0 +1,12 @@
+[
+  {
+    "path": "dist/assets/index-*.js",
+    "limit": "400 KB",
+    "name": "Initial application JavaScript (per entry chunk)"
+  },
+  {
+    "path": "dist/assets/index-*.css",
+    "limit": "60 KB",
+    "name": "Initial application CSS"
+  }
+]
