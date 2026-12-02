@@ -260,10 +260,10 @@ export function AuthScreen() {
                       id="reset-new-password"
                     required
                     autoComplete="new-password"
-                      minLength={6}
+                      minLength={12}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder="At least 6 characters"
+                      placeholder="At least 12 characters"
                       className="w-full px-3.5 py-2.5 rounded-lg bg-[#F7F3EF] dark:bg-[#151515] border border-[#E7DDD4] dark:border-[#292929] text-sm focus:outline-none focus:ring-2 focus:ring-[#5C3825] dark:focus:ring-[#FFD600]"
                     />
                   </div>
@@ -383,7 +383,7 @@ export function AuthScreen() {
                       id="auth-password"
                     required
                     autoComplete="current-password"
-                      minLength={mode === 'register' ? 6 : undefined}
+                      minLength={mode === 'register' ? 12 : undefined}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder={mode === 'register' ? 'Minimum 6 characters' : 'Enter your password'}
