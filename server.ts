@@ -9,6 +9,7 @@ import { db } from './src/db/index.ts';
 import { integrations } from './src/db/schema.ts';
 import { apiRouter } from './src/server/routes.ts';
 import { ensureSecurityTables } from './src/server/securityStore.ts';
+import { encryptSecret } from './src/lib/secretEncryption.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -30,7 +31,7 @@ async function startServer() {
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     if (process.env.NODE_ENV === 'production') {
       res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-      res.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'nonce-${cspNonce}' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://generativelanguage.googleapis.com; frame-src https://*.firebaseapp.com https://accounts.google.com");
+      res.setHeader('Content-Security-Policy', `default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'nonce-${cspNonce}' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://generativelanguage.googleapis.com; frame-src https://*.firebaseapp.com https://accounts.google.com`);
     }
     next();
   });
@@ -93,7 +94,7 @@ async function startServer() {
           .update(integrations)
           .set({
             username: ghUser.login || '',
-            accessToken: tokenData.access_token,
+            accessToken: encryptSecret(tokenData.access_token),
             status: 'connected',
             syncMode: 'oauth',
             lastSyncedAt: new Date(),
@@ -104,7 +105,7 @@ async function startServer() {
           userId,
           provider: 'github',
           username: ghUser.login || '',
-          accessToken: tokenData.access_token,
+          accessToken: encryptSecret(tokenData.access_token),
           status: 'connected',
           syncMode: 'oauth',
           lastSyncedAt: new Date(),
@@ -112,7 +113,7 @@ async function startServer() {
       }
 
       res.send(`<!doctype html><html><body style="background:#0A0A0A;color:#fff;font-family:sans-serif;padding:24px;">
-        <script>
+        <script nonce="${res.locals.cspNonce}">
           if (window.opener) {
             window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', provider: 'github' }, window.location.origin);
             window.close();
