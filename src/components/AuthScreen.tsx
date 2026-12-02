@@ -52,11 +52,36 @@ export function AuthScreen() {
         await loginWithEmail(email, password);
         showToast({ title: 'Signed in to CareerOS', variant: 'success' });
       } else if (mode === 'register') {
-        await registerWithEmail(name, email, password);
-        showToast({ title: 'Account created', description: 'Welcome to CareerOS.', variant: 'success' });
+        const verificationRequired = await registerWithEmail(name, email, password);
+        if (verificationRequired) {
+          setMode('login');
+          setPassword('');
+          showToast({ title: 'Verify your email', description: 'We sent a verification link to your inbox. Verify it before signing in.', variant: 'success' });
+        } else {
+          showToast({ title: 'Account created', description: 'Welcome to CareerOS.', variant: 'success' });
+        }
       }
     } catch (err: any) {
       setError(err?.message || 'Authentication failed');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/auth/resend-verification', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'CareerOS' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not resend verification');
+      showToast({ title: 'Check your inbox', description: data.message, variant: 'info' });
+      setError('');
+    } catch (err: any) {
+      setError(err?.message || 'Could not resend verification');
     } finally {
       setSubmitting(false);
     }
@@ -173,6 +198,11 @@ export function AuthScreen() {
           {error && (
             <div className="mb-5 p-3 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400 text-sm space-y-2">
               <p role="alert" aria-live="assertive">{error}</p>
+              {mode === 'login' && error.toLowerCase().includes('verify your email') && (
+                <button type="button" onClick={handleResendVerification} disabled={submitting} className="text-xs font-medium underline text-[#5C3825] dark:text-[#FFD600] hover:opacity-80 disabled:opacity-50">
+                  Resend verification email
+                </button>
+              )}
               {mode === 'login' && error.toLowerCase().includes('invalid email or password') && (
                 <button
                   type="button"
