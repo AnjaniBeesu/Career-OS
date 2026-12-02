@@ -6,7 +6,7 @@ import { learningItems, profiles, projects, skills, users } from '../../db/schem
 import { ensureProfileExists } from '../../db/users.ts';
 import { createEmailVerificationToken, sendEmailVerification, sendPasswordResetCode } from '../authEmail.ts';
 
-import { AuthRequest, clearSessionCookie, hashPassword, requireAuth, setSessionCookie, signSessionToken, verifyPassword, revokeSessionFromRequest } from '../../middleware/auth.ts';
+import { AuthRequest, clearSessionCookie, hashPassword, requireAuth, setSessionCookie, signSessionToken, verifyPassword, revokeSessionFromRequest, hasValidCsrfSignal } from '../../middleware/auth.ts';
 
 
 
@@ -127,6 +127,7 @@ export function registerAuthRoutes(apiRouter: Router) {
   });
   
   apiRouter.post('/auth/logout', async (req, res) => {
+    if (!hasValidCsrfSignal(req)) return res.status(403).json({ error: 'Invalid request origin.' });
     try {
       await revokeSessionFromRequest(req);
       clearSessionCookie(res);
