@@ -386,7 +386,7 @@ export function AuthScreen() {
         <p className="text-xs text-[#82766E] dark:text-[#A0A0A0]">
           Don&apos;t just find jobs. Become the candidate companies want to hire.
         </p>
-      </div>
+      </main>
 
       {/* Right: Architectural Visual Showcase */}
       <aside aria-label="CareerOS overview" className="hidden lg:flex relative overflow-hidden bg-[#151515] items-end">
