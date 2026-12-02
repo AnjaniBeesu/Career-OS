@@ -92,7 +92,7 @@ export function IdentityView({
     if (!activeResume) return;
     setSavingResume(true);
     try {
-      await apiFetch(\`/api/resumes/\${activeResume.id}\`, {
+      await apiFetch(`/api/resumes/${activeResume.id}`, {
         method: 'PATCH',
         body: JSON.stringify(activeResume),
       });
@@ -109,7 +109,7 @@ export function IdentityView({
       const created = await apiFetch<ResumeItem>('/api/resumes', {
         method: 'POST',
         body: JSON.stringify({
-          title: \`Tailored Resume (\${new Date().toLocaleDateString()})\`,
+          title: `Tailored Resume (${new Date().toLocaleDateString()})`,
           targetRole: profile.targetRole || 'Software Engineer',
           summary: profile.bio || '',
           skills: activeResume?.skills || [],
@@ -127,7 +127,7 @@ export function IdentityView({
 
   const handleDeleteResume = async (id: number) => {
     try {
-      await apiFetch(\`/api/resumes/\${id}\`, { method: 'DELETE' });
+      await apiFetch(`/api/resumes/${id}`, { method: 'DELETE' });
       const remaining = resumes.filter((r) => r.id !== id);
       setResumes(remaining);
       if (selectedResumeId === id) {
@@ -144,12 +144,12 @@ export function IdentityView({
     if (!activeResume) return;
     setAnalyzingAts(true);
     try {
-      await apiFetch(\`/api/resumes/\${activeResume.id}\`, {
+      await apiFetch(`/api/resumes/${activeResume.id}`, {
         method: 'PATCH',
         body: JSON.stringify(activeResume),
       });
       const res = await apiFetch<{ resume: ResumeItem; analysis: any }>(
-        \`/api/resumes/\${activeResume.id}/ats-analyze\`,
+        `/api/resumes/${activeResume.id}/ats-analyze`,
         {
           method: 'POST',
           body: JSON.stringify({ jobDescription: jdInput }),
@@ -158,7 +158,7 @@ export function IdentityView({
       setResumes((prev) => prev.map((r) => (r.id === res.resume.id ? res.resume : r)));
       await onDataChanged();
       showToast({
-        title: \`ATS Analysis Complete: \${res.resume.atsScore}/100\`,
+        title: `ATS Analysis Complete: ${res.resume.atsScore}/100`,
         variant: 'success',
       });
     } catch (err: any) {
@@ -223,7 +223,7 @@ export function IdentityView({
         });
       }
       await onDataChanged();
-      showToast({ title: \`\${provider} connected\`, variant: 'success' });
+      showToast({ title: `${provider} connected`, variant: 'success' });
     } catch (err: any) {
       showToast({ title: 'Connection failed', description: err.message, variant: 'error' });
     }
@@ -262,11 +262,11 @@ export function IdentityView({
           <button
             key={t.id}
             onClick={() => setTab(t.id as any)}
-            className={\`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap \${
+            className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
               tab === t.id
                 ? 'bg-[#FFFFFF] dark:bg-[#0A0A0A] text-[#211A16] dark:text-white shadow-xs'
                 : 'text-[#82766E] dark:text-[#A0A0A0]'
-            }\`}
+            }`}
           >
             {t.label}
           </button>
@@ -283,11 +283,11 @@ export function IdentityView({
                   <button
                     key={r.id}
                     onClick={() => setSelectedResumeId(r.id)}
-                    className={\`px-3 py-1.5 rounded-lg border text-xs font-medium whitespace-nowrap \${
+                    className={`px-3 py-1.5 rounded-lg border text-xs font-medium whitespace-nowrap ${
                       activeResume?.id === r.id
                         ? 'bg-[#5C3825] dark:bg-[#FFD600] text-white dark:text-[#0A0A0A] border-transparent'
                         : 'bg-[#FFFFFF] dark:bg-[#151515] border-[#E7DDD4] dark:border-[#292929]'
-                    }\`}
+                    }`}
                   >
                     {r.title}
                   </button>
@@ -735,7 +735,7 @@ export function IdentityView({
                         {prov.name}
                       </span>
                       <span className="font-mono text-[#82766E] dark:text-[#A0A0A0]">
-                        {conn ? \`Connected (@\${conn.username})\` : prov.mode}
+                        {conn ? `Connected (@${conn.username})` : prov.mode}
                       </span>
                     </div>
                     <div className="flex gap-2">
