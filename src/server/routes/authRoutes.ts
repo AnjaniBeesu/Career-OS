@@ -77,8 +77,8 @@ export function registerAuthRoutes(apiRouter: Router) {
       if (!cleanEmail || !cleanEmail.includes('@')) {
         return res.status(400).json({ error: 'Please enter a valid email address.' });
       }
-      if (!password || String(password).length < 6) {
-        return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+      if (typeof password !== 'string' || password.length < 12 || password.length > 128) {
+        return res.status(400).json({ error: 'Password must be between 12 and 128 characters.' });
       }
   
       const existing = await db.select().from(users).where(eq(users.email, cleanEmail)).limit(1);
