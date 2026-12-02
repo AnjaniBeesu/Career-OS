@@ -40,6 +40,7 @@ async function generateWithTimeout(
 ) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(new Error('AI request timed out')), timeoutMs);
+
   try {
     return await ai.models.generateContent({
       ...params,
@@ -58,35 +59,48 @@ export async function generateContentResilient(
   params: Omit<Parameters<typeof ai.models.generateContent>[0], 'model'>,
   timeoutMs = 28000
 ) {
+  // Treat timeoutMs as one end-to-end budget, not a fresh timeout per retry.
+  // This prevents a single AI request from blocking a route for several minutes.
+  const deadline = Date.now() + Math.max(1, timeoutMs);
   const attempts: { model: string; delayMs: number }[] = [
     { model: PRIMARY_MODEL, delayMs: 0 },
-    { model: FALLBACK_MODEL, delayMs: 400 },
-    { model: PRIMARY_MODEL, delayMs: 900 },
-    { model: FALLBACK_MODEL, delayMs: 1500 },
-    { model: PRIMARY_MODEL, delayMs: 2200 },
-    { model: FALLBACK_MODEL, delayMs: 3000 },
+    { model: FALLBACK_MODEL, delayMs: 300 },
+    { model: PRIMARY_MODEL, delayMs: 700 },
   ];
 
   const attemptErrors: string[] = [];
-  let lastError: any;
+  let lastError: unknown;
+
   for (const attempt of attempts) {
+    const remainingBeforeDelay = deadline - Date.now();
+    if (remainingBeforeDelay <= 0) break;
+
     if (attempt.delayMs > 0) {
-      await new Promise((r) => setTimeout(r, attempt.delayMs));
+      await new Promise((resolve) =>
+        setTimeout(resolve, Math.min(attempt.delayMs, remainingBeforeDelay))
+      );
     }
+
+    const remainingMs = deadline - Date.now();
+    if (remainingMs <= 0) break;
+
     try {
-      return await generateWithTimeout(attempt.model, params, timeoutMs);
+      return await generateWithTimeout(attempt.model, params, remainingMs);
     } catch (err: any) {
       lastError = err;
       const errMsg = String(err?.message || err).slice(0, 140);
       attemptErrors.push(`${attempt.model}: ${errMsg}`);
+
       if (!isTransientAiError(err)) {
         throw err;
       }
+
       console.warn(`Gemini transient error on ${attempt.model}:`, errMsg);
     }
   }
-  const combined = new Error(
-    `${String(lastError?.message || lastError || 'AI request failed')} [attempts: ${attemptErrors.join(' | ')}]`
+
+  const reason = String((lastError as any)?.message || lastError || 'AI request timed out');
+  throw new Error(
+    `${reason} [completed ${attemptErrors.length} attempt(s) within ${timeoutMs}ms: ${attemptErrors.join(' | ')}]`
   );
-  throw combined;
 }
