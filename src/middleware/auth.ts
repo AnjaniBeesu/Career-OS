@@ -16,7 +16,7 @@ function getSessionSecret(): string {
     }
     return DEVELOPMENT_SECRET;
   }
-  if (configured.length < 32) {
+  if (configured.length < 32 || configured.includes('REPLACE_WITH')) {
     throw new Error('SESSION_SECRET must contain at least 32 characters.');
   }
   return configured;
