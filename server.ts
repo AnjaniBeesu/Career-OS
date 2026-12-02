@@ -1,7 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
 import path from 'path';
-import crypto from 'crypto';
 import { consumeGitHubOAuthState } from './src/lib/oauthState.ts';
 import { fileURLToPath } from 'url';
 import { and, eq } from 'drizzle-orm';
@@ -13,6 +12,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 async function startServer() {
+  if (process.env.NODE_ENV === 'production' && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32)) {
+    throw new Error('Production startup blocked: SESSION_SECRET must be configured with at least 32 characters.');
+  }
   const app = express();
   const PORT = Number(process.env.PORT || 3000);
 
