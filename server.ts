@@ -37,6 +37,7 @@ async function startServer() {
   const PORT = Number(process.env.PORT || 3000);
 
   app.use(express.json({ limit: '8mb' }));
+  app.use(express.urlencoded({ extended: false, limit: '2kb' }));
 
   // Mount API routes
   app.use('/api', apiRouter);
