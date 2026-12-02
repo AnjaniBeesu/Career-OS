@@ -7,7 +7,8 @@ export async function getOrCreateUser(
   email: string,
   name = '',
   authProvider = 'google',
-  avatarUrl = ''
+  avatarUrl = '',
+  emailVerified = false
 ) {
   try {
     const cleanEmail = email.toLowerCase().trim();
@@ -16,17 +17,12 @@ export async function getOrCreateUser(
       : [];
 
     if (existingByEmail.length > 0 && existingByEmail[0].uid !== uid) {
-      const updated = await db
-        .update(users)
-        .set({
-          uid,
-          name: existingByEmail[0].name || name || cleanEmail.split('@')[0],
-          avatarUrl: avatarUrl || existingByEmail[0].avatarUrl,
-        })
-        .where(eq(users.id, existingByEmail[0].id))
-        .returning();
-      await ensureProfileExists(updated[0].id, updated[0].name);
-      return updated[0];
+      // Never merge identities based only on an email string. Account linking
+      // must be an explicit, separately verified flow.
+      if (!emailVerified) {
+        throw new Error('Verified email is required before account linking.');
+      }
+      throw new Error('An account already exists for this email. Sign in with its original provider to link accounts.');
     }
 
     const result = await db
