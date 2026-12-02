@@ -1,11 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext.tsx';
 import { ThemeProvider } from './context/ThemeContext.tsx';
 import { ToastProvider } from './context/ToastContext.tsx';
-import { AuthScreen } from './components/AuthScreen.tsx';
-import { OnboardingWizard } from './components/OnboardingWizard.tsx';
-import { PublicPortfolioView } from './components/PublicPortfolioView.tsx';
-import { WorkspaceShell } from './components/WorkspaceShell.tsx';
+const AuthScreen = lazy(() => import('./components/AuthScreen.tsx').then((module) => ({ default: module.AuthScreen })));
+const OnboardingWizard = lazy(() => import('./components/OnboardingWizard.tsx').then((module) => ({ default: module.OnboardingWizard })));
+const PublicPortfolioView = lazy(() => import('./components/PublicPortfolioView.tsx').then((module) => ({ default: module.PublicPortfolioView })));
+const WorkspaceShell = lazy(() => import('./components/WorkspaceShell.tsx').then((module) => ({ default: module.WorkspaceShell })));
+
+function RouteLoading() {
+  return <div className="min-h-screen flex items-center justify-center bg-[#FFFFFF] dark:bg-[#0A0A0A] text-sm text-[#82766E] dark:text-[#A0A0A0]" role="status" aria-live="polite">Loading CareerOS…</div>;
+}
 
 function CareerOSRouter() {
   const { user, profile, loading, refreshSession } = useAuth();
@@ -32,13 +36,13 @@ function CareerOSRouter() {
 
   if (publicSlug) {
     return (
-      <PublicPortfolioView
+      <Suspense fallback={<RouteLoading />}><PublicPortfolioView
         slug={publicSlug}
         onBack={() => {
           window.location.hash = '';
           setPublicSlug(null);
         }}
-      />
+      /></Suspense>
     );
   }
 
@@ -58,14 +62,14 @@ function CareerOSRouter() {
   }
 
   if (!user) {
-    return <AuthScreen />;
+    return <Suspense fallback={<RouteLoading />}><AuthScreen /></Suspense>;
   }
 
   if (profile && !profile.onboardingCompleted) {
-    return <OnboardingWizard onCompleted={refreshSession} />;
+    return <Suspense fallback={<RouteLoading />}><OnboardingWizard onCompleted={refreshSession} /></Suspense>;
   }
 
-  return <WorkspaceShell />;
+  return <Suspense fallback={<RouteLoading />}><WorkspaceShell /></Suspense>;
 }
 
 export default function App() {
