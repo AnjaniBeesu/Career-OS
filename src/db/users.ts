@@ -32,12 +32,14 @@ export async function getOrCreateUser(
         email: cleanEmail,
         name: name || cleanEmail.split('@')[0] || 'Student',
         authProvider,
+        emailVerified,
         avatarUrl,
       })
       .onConflictDoUpdate({
         target: users.uid,
         set: {
           email: cleanEmail,
+          emailVerified,
           ...(name ? { name } : {}),
           ...(avatarUrl ? { avatarUrl } : {}),
         },
