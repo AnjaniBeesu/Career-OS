@@ -191,7 +191,7 @@ export function AuthScreen() {
           {mode === 'forgot' ? (
             <form onSubmit={handleForgotSubmit} aria-busy={submitting} className="space-y-4">
               <div>
-                <label htmlFor="auth-email" htmlFor="forgot-email" className="block text-xs font-medium text-[#82766E] dark:text-[#A0A0A0] mb-1.5">Email address</label>
+                <label htmlFor="forgot-email" className="block text-xs font-medium text-[#82766E] dark:text-[#A0A0A0] mb-1.5">Email address</label>
                 <div className="relative">
                   <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#82766E] dark:text-[#A0A0A0]" />
                   <input
@@ -314,7 +314,7 @@ export function AuthScreen() {
                 )}
 
                 <div>
-                  <label className="block text-xs font-medium text-[#82766E] dark:text-[#A0A0A0] mb-1.5">
+                  <label htmlFor="auth-email" className="block text-xs font-medium text-[#82766E] dark:text-[#A0A0A0] mb-1.5">
                     Email address
                   </label>
                   <div className="relative">
