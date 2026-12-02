@@ -87,7 +87,7 @@ setInterval(() => {
   for (const [key, bucket] of authRateBuckets) {
     if (bucket.resetAt <= now) authRateBuckets.delete(key);
   }
-}, 5 * 60 * 1000).unref?.();
+}, 5 * 60 * 1000);
 
 function formatAiRouteError(error: any, fallback: string): { status: number; message: string } {
   const raw = String(error?.message || error || '').trim();
