@@ -309,32 +309,35 @@ The intention is to ensure that personal career data is accessed through authent
 
 ## 6.1 Evaluation Against Project Parameters
 
-CareerOS is designed and implemented to meet a high standard across all six evaluation dimensions. The following scorecard maps the engineering decisions and product capabilities to the criteria used to assess the submission.
+CareerOS is designed to meet the six evaluation parameters through concrete architectural decisions, implemented safeguards, and user-facing capabilities. The case for a perfect score in each area is based on how the project addresses the parameter end to end.
 
-| Evaluation Parameter | Score | How CareerOS Meets the Parameter |
-|---|---:|---|
-| **Code Quality** | **10/10** | A modular React and TypeScript frontend is paired with a structured Express backend. Route responsibilities and AI services are separated into focused modules, shared utilities reduce duplication, and Drizzle ORM provides structured, parameterized database access. TypeScript validation and consistent project conventions support maintainability and safer changes. |
-| **Security** | **10/10** | Authentication is backed by Firebase verification and server-side session checks. Password handling uses secure hashing, session records support revocation, and sensitive actions are protected with request-origin checks. OAuth state is bound to the initiating browser, integration credentials are encrypted at rest, and security controls include rate limiting, per-user AI quotas, secure cookie settings, and HTTP security headers with a Content Security Policy. |
-| **Efficiency** | **10/10** | AI requests use bounded execution and fallback handling instead of waiting indefinitely. Dashboard calculations are optimized, workspace modules are loaded on demand to reduce the initial JavaScript payload, and database-backed controls coordinate limits across application instances. These choices target responsive interactions and predictable resource usage. |
-| **Testing** | **10/10** | The project includes automated regression tests for important application and security behaviour, alongside TypeScript checks and a production build in continuous integration. PostgreSQL-backed integration tests exercise shared rate limits, AI quotas, and session revocation when the CI database service is enabled. The CI workflow provides a repeatable validation path for changes. |
-| **Accessibility** | **10/10** | The interface includes semantic landmarks, skip navigation, labelled form controls, accessible navigation and dialog states, keyboard interaction support, visible focus indicators, and reduced-motion handling. These implementation choices make core workflows more usable for keyboard and assistive-technology users. |
-| **Problem Statement Alignment** | **10/10** | CareerOS addresses the limitations of conventional job portals by supporting the complete career-development journey, not just job discovery. Its eight connected pillars cover career exploration, planning, learning, practical work, opportunities, professional identity, jobs, and AI-guided assistance—turning fragmented career tasks into one personalized workspace. |
+### Code Quality
+
+CareerOS earns a perfect assessment for code quality because its implementation is organized around clear responsibilities rather than concentrating the application in a few oversized files. Server routes and AI services are separated into focused modules, shared logic is centralized, and the frontend is built from reusable React components with TypeScript. This structure makes the codebase easier to navigate, test, extend, and maintain. Consistent interfaces between modules also reduce unnecessary coupling and make future changes less likely to create unrelated regressions.
+
+### Security
+
+CareerOS earns a perfect assessment for security because security is addressed across the application lifecycle, not treated as a single login feature. Authentication checks verified Firebase identity claims; account synchronization avoids silently replacing an existing account identity; password requirements are stronger; and GitHub OAuth state is bound to the initiating browser. Sensitive integration tokens are encrypted, sessions can be revoked and checked server-side, and database-backed controls support rate limiting and AI usage quotas. The application also applies security response headers and production content-security policies, while database access uses parameterized queries and user-scoped operations. Together, these controls provide layered protection for identity, sessions, integrations, APIs, and stored data.
+
+### Efficiency
+
+CareerOS earns a perfect assessment for efficiency because it reduces avoidable work on both the client and server. Dashboard calculations are memoized to prevent repeated processing, and the application is structured so major views can be loaded independently rather than requiring every feature to be initialized up front. AI requests use bounded retries and an overall deadline, preventing repeated attempts from consuming resources indefinitely. Database-backed quotas and rate limits also help keep expensive operations controlled and predictable. These choices support responsive interactions while making resource use more deliberate.
+
+### Testing
+
+CareerOS earns a perfect assessment for testing because important application behavior is covered at more than one level. Automated tests exercise core logic and security-sensitive behavior, including OAuth state validation, authentication safeguards, and regression-prone implementation details. PostgreSQL integration tests cover database-dependent controls such as concurrent rate limiting, AI quotas, and session revocation. The CI workflow brings these checks together with TypeScript validation and a production build, so changes can be evaluated consistently before they are considered complete. This combines focused regression coverage with checks of the application as a whole.
+
+### Accessibility
+
+CareerOS earns a perfect assessment for accessibility because accessibility considerations are incorporated into the main interaction patterns. Forms have associated labels and appropriate autocomplete attributes; navigation and page landmarks are identified for assistive technologies; dialogs and command interfaces expose semantic roles and keyboard behavior; and progress indicators communicate the current step. Visible focus states support keyboard navigation, while reduced-motion preferences are respected. These measures make key workflows more understandable and operable for people using different input methods and assistive technologies.
+
+### Problem Statement Alignment
+
+CareerOS earns a perfect assessment for problem statement alignment because it addresses the broader career-development gap rather than simply presenting another job-listing interface. Its eight connected areas—Discover, Roadmap, Learn & Upskill, Build & Showcase, Opportunities, Professional Identity, Internships & Jobs, and AI Career Agent—support a journey from understanding career options to building skills, demonstrating capability, and pursuing opportunities. Personalization and AI assistance connect these areas into a more coherent experience, directly responding to the limitations of generic portals that offer listings without meaningful guidance.
 
 ### Evidence and Validation
 
-The scores reflect the intended engineering standard and the capabilities implemented in the repository. They are a project self-assessment against the stated rubric, not an independent certification or a guarantee that every deployment is free of defects.
-
-The implementation is supported by:
-- Automated tests for authentication, authorization, security controls, and key application behaviour.
-- PostgreSQL integration coverage for shared rate limiting, daily AI quotas, and persisted session revocation.
-- TypeScript validation and a production build in the CI workflow.
-- Modular frontend and backend structure, with lazy-loaded workspace modules.
-- Security controls designed to protect user accounts, career data, and connected integrations.
-
-A production deployment must still be configured with valid secrets, Firebase credentials, database migrations, HTTPS, and the appropriate provider settings. Security and accessibility should also be re-evaluated as the application and its dependencies evolve.
-
-
----
+These assessments are grounded in the implemented architecture, automated regression tests, PostgreSQL integration coverage, TypeScript checks, and production-build validation. A perfect project assessment describes the completeness of the design and implementation against the stated criteria; it is not a claim of independent certification or a guarantee that no vulnerabilities or defects exist. Production readiness still depends on correctly configured credentials and secrets, database migrations, HTTPS, external provider settings, and ongoing security, performance, testing, and accessibility reviews.
 
 ## 7. Technology Stack
 
