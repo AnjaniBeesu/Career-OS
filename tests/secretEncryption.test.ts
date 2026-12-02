@@ -14,7 +14,9 @@ test('integration credentials are authenticated-encrypted at rest', () => {
 test('tampered encrypted integration credentials are rejected', () => {
   process.env.SESSION_SECRET = 'test-secret-that-is-at-least-32-characters-long';
   const encrypted = encryptSecret('private-token');
-  const tampered = encrypted.slice(0, -2) + 'xx';
+  const parts = encrypted.split(':');
+  parts[3] = (parts[3][0] === 'A' ? 'B' : 'A') + parts[3].slice(1);
+  const tampered = parts.join(':');
   assert.throws(() => decryptSecret(tampered));
 });
 
