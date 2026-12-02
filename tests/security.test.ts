@@ -44,3 +44,53 @@ test('production server configures baseline security headers and CSP', () => {
   assert.match(server, /Content-Security-Policy/);
   assert.match(server, /frame-ancestors 'none'/);
 });
+
+test('local password accounts cannot authenticate until their email is verified', () => {
+  const routes = read('../src/server/routes/authRoutes.ts');
+  assert.match(routes, /emailVerified: false/);
+  assert.match(routes, /Verify your email address before signing in/);
+  assert.match(routes, /careerOS_email_verifications|careeros_email_verifications/);
+  assert.match(routes, /sendEmailVerification/);
+});
+
+test('sessions are stored, checked, and revoked server-side', () => {
+  const auth = read('../src/middleware/auth.ts');
+  const store = read('../src/server/securityStore.ts');
+  const routes = read('../src/server/routes/authRoutes.ts');
+  assert.match(auth, /INSERT INTO careeros_sessions/);
+  assert.match(auth, /revoked_at IS NULL/);
+  assert.match(routes, /revokeSessionFromRequest/);
+  assert.match(store, /UPDATE careeros_sessions/);
+});
+
+test('rate limits and daily AI quotas use shared Postgres storage', () => {
+  const store = read('../src/server/securityStore.ts');
+  const limiter = read('../src/server/routes/routeUtils.ts');
+  assert.match(store, /INSERT INTO careeros_rate_limits/);
+  assert.match(store, /ON CONFLICT \(bucket_key\) DO UPDATE/);
+  assert.match(store, /INSERT INTO careeros_ai_usage/);
+  assert.match(limiter, /consumeRateLimit/);
+  assert.match(limiter, /consumeAiQuota/);
+});
+
+test('expensive AI endpoints enforce per-user daily quotas after authentication', () => {
+  const paths = [
+    '../src/server/routes/agentRoutes.ts',
+    '../src/server/routes/discoverRoutes.ts',
+    '../src/server/routes/roadmapRoutes.ts',
+    '../src/server/routes/projectsRoutes.ts',
+    '../src/server/routes/jobsRoutes.ts',
+    '../src/server/routes/identityRoutes.ts',
+  ];
+  const source = paths.map(read).join('\n');
+  assert.match(source, /requireAuth, aiUsageLimit\(\)/);
+  assert.equal((source.match(/aiUsageLimit\(\)/g) || []).length >= 10, true);
+});
+
+test('registration cannot be enabled without configured email delivery', () => {
+  const routes = read('../src/server/routes/authRoutes.ts');
+  const sender = read('../src/server/authEmail.ts');
+  assert.match(routes, /RESEND_API_KEY/);
+  assert.match(sender, /AbortSignal\.timeout/);
+  assert.match(sender, /https:\/\/api\.resend\.com\/emails/);
+});
