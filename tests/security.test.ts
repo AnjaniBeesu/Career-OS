@@ -94,3 +94,13 @@ test('registration cannot be enabled without configured email delivery', () => {
   assert.match(sender, /AbortSignal\.timeout/);
   assert.match(sender, /https:\/\/api\.resend\.com\/emails/);
 });
+
+test('GitHub OAuth credentials are encrypted before persistence', () => {
+  const server = read('../server.ts');
+  const integration = read('../src/server/routes/integrationRoutes.ts');
+  const encryption = read('../src/lib/secretEncryption.ts');
+  assert.match(server, /accessToken: encryptSecret\(tokenData\.access_token\)/);
+  assert.match(integration, /decryptSecret\(existing\[0\]\.accessToken\)/);
+  assert.match(encryption, /aes-256-gcm/);
+  assert.match(encryption, /getAuthTag/);
+});
