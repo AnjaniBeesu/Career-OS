@@ -212,13 +212,16 @@ export const requireAuth = async (
 
     // 2. Otherwise verify Firebase Auth ID token
     const decodedToken = await adminAuth.verifyIdToken(token);
-    const email = decodedToken.email || `${decodedToken.uid}@users.careeros.local`;
+    if (!decodedToken.email || decodedToken.email_verified !== true) {
+      return res.status(403).json({ error: 'A verified email address is required. Verify your email with your identity provider and sign in again.' });
+    }
     const dbUser = await getOrCreateUser(
       decodedToken.uid,
-      email,
+      decodedToken.email,
       decodedToken.name || '',
       'google',
-      decodedToken.picture || ''
+      decodedToken.picture || '',
+      true
     );
     req.dbUser = dbUser;
     return next();
