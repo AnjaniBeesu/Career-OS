@@ -40,3 +40,28 @@ export async function sendEmailVerification(email: string, token: string): Promi
     throw new Error(`Email delivery failed (${response.status}): ${detail.slice(0, 240)}`);
   }
 }
+
+export async function sendPasswordResetCode(email: string, code: string): Promise<void> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.RESEND_FROM_EMAIL;
+  if (!apiKey || !from) throw new Error('Password reset email delivery is not configured.');
+
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    signal: AbortSignal.timeout(10000),
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from,
+      to: [email],
+      subject: 'Your CareerOS password reset code',
+      html: `<p>Your CareerOS password reset code is:</p><p style="font-size:28px;font-weight:700;letter-spacing:8px">${code}</p><p>This code expires in 15 minutes. If you did not request a password reset, ignore this email.</p>`,
+    }),
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(`Password reset email delivery failed (${response.status}): ${detail.slice(0, 240)}`);
+  }
+}
