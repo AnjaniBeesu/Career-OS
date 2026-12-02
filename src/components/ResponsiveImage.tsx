@@ -3,7 +3,8 @@ import type { ImgHTMLAttributes } from 'react';
 type ResponsiveImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, 'srcSet'> & {
   src: string;
   avifSrcSet?: string;
-  webpSrcSet?: string;\n  fallbackSrcSet?: string;
+  webpSrcSet?: string;
+  fallbackSrcSet?: string;
   sizes?: string;
 };
 
