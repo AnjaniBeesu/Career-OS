@@ -4,7 +4,7 @@ import { and, eq } from 'drizzle-orm';
 import { db } from '../../db/index.ts';
 import { integrations, projects, skills } from '../../db/schema.ts';
 
-import { decryptSecret } from '../../lib/secretEncryption.ts';
+import { decryptSecret, encryptSecret } from '../../lib/secretEncryption.ts';
 import { createGitHubOAuthState } from '../../lib/oauthState.ts';
 import { AuthRequest, requireAuth } from '../../middleware/auth.ts';
 
@@ -51,7 +51,13 @@ export function registerIntegrationRoutes(apiRouter: Router) {
         .where(and(eq(integrations.userId, userId), eq(integrations.provider, 'github')))
         .limit(1);
   
-      const accessToken = existing[0]?.accessToken ? decryptSecret(existing[0].accessToken) : undefined;
+      const storedAccessToken = existing[0]?.accessToken || '';
+      const accessToken = storedAccessToken ? decryptSecret(storedAccessToken) : undefined;
+      if (storedAccessToken && !storedAccessToken.startsWith('enc:v1:') && existing[0]) {
+        await db.update(integrations)
+          .set({ accessToken: encryptSecret(storedAccessToken) })
+          .where(eq(integrations.id, existing[0].id));
+      }
       const targetUsername = username || existing[0]?.username;
       if (!targetUsername && !accessToken) {
         return res.status(400).json({ error: 'GitHub username is required for public repository sync.' });
