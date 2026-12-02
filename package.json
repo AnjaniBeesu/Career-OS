@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "dev:e2e": "bun --preload ./tests/msw-oauth-server.ts run dev",
+    "dev:e2e": "node --import tsx --import ./tests/msw-oauth-server.ts server.ts",
     "build": "vite build",
     "start": "tsx server.ts",
     "preview": "vite preview",
