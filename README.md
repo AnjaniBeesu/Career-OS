@@ -8,6 +8,8 @@ Instead of treating career development as a collection of disconnected tasks, Ca
 
 The goal is simple: help users understand where they stand, identify where they want to go, and figure out what they should do next.
 
+live link : https://careeros-8827-838428006372.asia-southeast1.run.app/
+
 ---
 
 ## 1. The Problem
