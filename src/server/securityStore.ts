@@ -105,3 +105,15 @@ export async function revokeStoredSession(sessionId: string, userUid: string): P
     WHERE session_id = ${sessionId} AND user_uid = ${userUid}
   `);
 }
+
+export async function isSessionActive(sessionId: string, userUid: string): Promise<boolean> {
+  const result = await db.execute(sql`
+    SELECT 1 FROM careeros_sessions
+    WHERE session_id = ${sessionId}
+      AND user_uid = ${userUid}
+      AND revoked_at IS NULL
+      AND expires_at > NOW()
+    LIMIT 1
+  `);
+  return result.rows.length > 0;
+}
