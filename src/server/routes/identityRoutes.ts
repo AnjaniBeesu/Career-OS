@@ -59,7 +59,7 @@ import {
   logActivity,
   recalculateReadinessScore,
 } from '../readiness.ts';
-import { authRateLimit, formatAiRouteError } from './routeUtils.ts';
+import { aiUsageLimit, authRateLimit, formatAiRouteError } from './routeUtils.ts';
 
 export function registerIdentityRoutes(apiRouter: Router) {
   // ========================
@@ -131,7 +131,7 @@ export function registerIdentityRoutes(apiRouter: Router) {
     }
   });
   
-  apiRouter.post('/resumes/:id/ats-analyze', requireAuth, async (req: AuthRequest, res) => {
+  apiRouter.post('/resumes/:id/ats-analyze', requireAuth, aiUsageLimit(), async (req: AuthRequest, res) => {
     try {
       const userId = req.dbUser!.id;
       const id = Number(req.params.id);
@@ -179,7 +179,7 @@ export function registerIdentityRoutes(apiRouter: Router) {
     }
   });
   
-  apiRouter.post('/identity/linkedin-bio', requireAuth, async (req: AuthRequest, res) => {
+  apiRouter.post('/identity/linkedin-bio', requireAuth, aiUsageLimit(), async (req: AuthRequest, res) => {
     try {
       const result = await optimizeLinkedInProfile(req.dbUser!.id);
       res.json(result);
