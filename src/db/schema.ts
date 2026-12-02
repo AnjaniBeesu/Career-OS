@@ -16,6 +16,7 @@ export const users = pgTable('users', {
   name: text('name').notNull().default(''),
   passwordHash: text('password_hash'),
   authProvider: text('auth_provider').notNull().default('google'),
+  emailVerified: boolean('email_verified').notNull().default(false),
   avatarUrl: text('avatar_url').default(''),
   resetTokenHash: text('reset_token_hash'),
   resetTokenExpiresAt: timestamp('reset_token_expires_at'),
