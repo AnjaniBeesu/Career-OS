@@ -253,7 +253,7 @@ export function registerIntegrationRoutes(apiRouter: Router) {
     const params = new URLSearchParams({
       client_id: process.env.GITHUB_CLIENT_ID,
       redirect_uri: redirectUri,
-      scope: 'read:user repo',
+      scope: 'read:user public_repo',
       state,
     });
     res.json({ url: `https://github.com/login/oauth/authorize?${params.toString()}` });
