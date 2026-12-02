@@ -158,7 +158,7 @@ export function registerAuthRoutes(apiRouter: Router) {
   
       const user = rows[0];
       const profile = await ensureProfileExists(user.id, user.name);
-      const token = signSessionToken({ uid: user.uid, email: user.email });
+      const token = await signSessionToken({ uid: user.uid, email: user.email });
       setSessionCookie(res, token);
       res.json({
         user: {
