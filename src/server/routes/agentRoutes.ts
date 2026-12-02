@@ -111,6 +111,14 @@ export function registerAgentRoutes(apiRouter: Router) {
     try {
       const userId = req.dbUser!.id;
       let { conversationId, message, attachment } = req.body || {};
+      if (process.env.NODE_ENV !== 'production' && process.env.E2E_TEST_MODE === 'true') {
+        if (!message || !String(message).trim()) return res.status(400).json({ error: 'Message is required.' });
+        return res.json({
+          conversationId: Number(conversationId) || 0,
+          message: { role: 'assistant', content: 'E2E mock response: your career plan is ready.' },
+          actionsExecuted: [],
+        });
+      }
       if (!message || !String(message).trim()) {
         return res.status(400).json({ error: 'Message is required.' });
       }
