@@ -149,7 +149,6 @@ apiRouter.post('/auth/register', authRateLimit(5, 15 * 60 * 1000), async (req, r
     const token = signSessionToken({ uid: user.uid, email: user.email });
     setSessionCookie(res, token);
     res.status(201).json({
-      token,
       user: {
         id: user.id,
         uid: user.uid,
