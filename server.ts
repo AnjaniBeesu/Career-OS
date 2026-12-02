@@ -30,8 +30,11 @@ async function startServer() {
       if (!code || !state || !process.env.GITHUB_CLIENT_ID || !process.env.GITHUB_CLIENT_SECRET) {
         return res.status(400).send('Missing GitHub OAuth code or configuration.');
       }
-      const parsedState = consumeGitHubOAuthState(String(state));
-      if (!parsedState) return res.status(400).send('Invalid or expired GitHub OAuth state. Restart the connection flow.');
+      const bindingCookie = (req.headers.cookie || '').split(';').map((part) => part.trim()).find((part) => part.startsWith('careeros_github_oauth_binding='));
+      const browserBinding = bindingCookie ? decodeURIComponent(bindingCookie.slice('careeros_github_oauth_binding='.length)) : '';
+      res.clearCookie('careeros_github_oauth_binding', { httpOnly: true, secure: true, sameSite: 'lax', path: '/auth/github/callback' });
+      const parsedState = consumeGitHubOAuthState(String(state), browserBinding);
+      if (!parsedState) return res.status(400).send('Invalid, expired, or browser-mismatched GitHub OAuth state. Restart the connection flow.');
       const userId = parsedState.userId;
 
       const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
