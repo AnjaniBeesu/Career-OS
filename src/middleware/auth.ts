@@ -6,10 +6,20 @@ import { db } from '../db/index.ts';
 import { users } from '../db/schema.ts';
 import { getOrCreateUser, ensureProfileExists } from '../db/users.ts';
 
-const IN_MEMORY_SECRET = crypto.randomBytes(32).toString('hex');
+const DEVELOPMENT_SECRET = crypto.randomBytes(32).toString('hex');
 
 function getSessionSecret(): string {
-  return process.env.SESSION_SECRET || IN_MEMORY_SECRET;
+  const configured = process.env.SESSION_SECRET;
+  if (!configured) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('SESSION_SECRET must be configured in production.');
+    }
+    return DEVELOPMENT_SECRET;
+  }
+  if (configured.length < 32 || configured.includes('REPLACE_WITH')) {
+    throw new Error('SESSION_SECRET must contain at least 32 characters.');
+  }
+  return configured;
 }
 
 export function signSessionToken(payload: { uid: string; email: string }): string {
@@ -41,7 +51,7 @@ export function verifySessionToken(
 
   try {
     const parsed = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
-    if (!parsed.uid || !parsed.exp || Date.now() > parsed.exp) return null;
+    if (typeof parsed.uid !== 'string' || !parsed.uid || typeof parsed.email !== 'string' || !Number.isFinite(parsed.exp) || Date.now() >= parsed.exp) return null;
     return parsed;
   } catch {
     return null;

@@ -143,7 +143,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!res.ok) throw new Error(data.error || 'Sign in failed');
 
     firebaseUserRef.current = null;
-    memoryTokenRef.current = data.token;
+    memoryTokenRef.current = null;
     if (data.user) {
       setUser(data.user);
       setProfile(data.profile ?? null);
@@ -173,7 +173,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!res.ok) throw new Error(data.error || 'Registration failed');
 
     firebaseUserRef.current = null;
-    memoryTokenRef.current = data.token;
+    memoryTokenRef.current = null;
     if (data.user) {
       setUser(data.user);
       setProfile(data.profile ?? null);
