@@ -1,0 +1,99 @@
+import crypto from 'crypto';
+import { sql } from 'drizzle-orm';
+import { db } from '../db/index.ts';
+
+/**
+ * Database-backed security primitives. These tables live in the application's
+ * existing Postgres database, so limits and revocations are shared by all
+ * server instances.
+ */
+export async function ensureSecurityTables(): Promise<void> {
+  await db.execute(sql.raw(`
+    CREATE TABLE IF NOT EXISTS careeros_sessions (
+      session_id TEXT PRIMARY KEY,
+      user_uid TEXT NOT NULL,
+      token_version INTEGER NOT NULL DEFAULT 1,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      expires_at TIMESTAMPTZ NOT NULL,
+      revoked_at TIMESTAMPTZ
+    );
+    CREATE INDEX IF NOT EXISTS careeros_sessions_user_idx
+      ON careeros_sessions (user_uid, expires_at);
+    CREATE TABLE IF NOT EXISTS careeros_rate_limits (
+      bucket_key TEXT PRIMARY KEY,
+      request_count INTEGER NOT NULL,
+      reset_at TIMESTAMPTZ NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS careeros_rate_limits_reset_idx
+      ON careeros_rate_limits (reset_at);
+    CREATE TABLE IF NOT EXISTS careeros_ai_usage (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      usage_date DATE NOT NULL DEFAULT CURRENT_DATE,
+      request_count INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (user_id, usage_date)
+    );
+  `));
+}
+
+export async function consumeRateLimit(
+  key: string,
+  maxAttempts: number,
+  windowMs: number
+): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
+  const digest = crypto.createHash('sha256').update(key).digest('hex');
+  const result = await db.execute(sql`
+    INSERT INTO careeros_rate_limits (bucket_key, request_count, reset_at)
+    VALUES (
+      ${digest},
+      1,
+      NOW() + (${windowMs}::double precision * INTERVAL '1 millisecond')
+    )
+    ON CONFLICT (bucket_key) DO UPDATE SET
+      request_count = CASE
+        WHEN careeros_rate_limits.reset_at <= NOW() THEN 1
+        ELSE careeros_rate_limits.request_count + 1
+      END,
+      reset_at = CASE
+        WHEN careeros_rate_limits.reset_at <= NOW()
+          THEN NOW() + (${windowMs}::double precision * INTERVAL '1 millisecond')
+        ELSE careeros_rate_limits.reset_at
+      END
+    RETURNING request_count, GREATEST(0, EXTRACT(EPOCH FROM (reset_at - NOW()))) AS retry_seconds
+  `);
+  const row = result.rows[0] as { request_count: number; retry_seconds: number } | undefined;
+  if (!row) throw new Error('Rate limit storage did not return a result.');
+  return {
+    allowed: Number(row.request_count) <= maxAttempts,
+    retryAfterSeconds: Math.max(1, Math.ceil(Number(row.retry_seconds))),
+  };
+}
+
+export async function consumeAiQuota(
+  userId: number,
+  dailyLimit = 40
+): Promise<{ allowed: boolean; remaining: number; resetAt: string }> {
+  const result = await db.execute(sql`
+    INSERT INTO careeros_ai_usage (user_id, usage_date, request_count)
+    VALUES (${userId}, CURRENT_DATE, 1)
+    ON CONFLICT (user_id, usage_date) DO UPDATE
+      SET request_count = careeros_ai_usage.request_count + 1
+    RETURNING request_count,
+      (CURRENT_DATE + INTERVAL '1 day')::text AS reset_at
+  `);
+  const row = result.rows[0] as { request_count: number; reset_at: string } | undefined;
+  if (!row) throw new Error('AI quota storage did not return a result.');
+  const count = Number(row.request_count);
+  return {
+    allowed: count <= dailyLimit,
+    remaining: Math.max(0, dailyLimit - count),
+    resetAt: row.reset_at,
+  };
+}
+
+export async function revokeStoredSession(sessionId: string, userUid: string): Promise<void> {
+  await db.execute(sql`
+    UPDATE careeros_sessions
+    SET revoked_at = COALESCE(revoked_at, NOW())
+    WHERE session_id = ${sessionId} AND user_uid = ${userUid}
+  `);
+}
