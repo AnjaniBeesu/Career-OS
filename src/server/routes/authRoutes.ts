@@ -4,7 +4,7 @@ import { and, desc, eq, sql } from 'drizzle-orm';
 import { db } from '../../db/index.ts';
 import { learningItems, profiles, projects, skills, users } from '../../db/schema.ts';
 import { ensureProfileExists } from '../../db/users.ts';
-import { createEmailVerificationToken, sendEmailVerification } from '../authEmail.ts';
+import { createEmailVerificationToken, sendEmailVerification, sendPasswordResetCode } from '../authEmail.ts';
 
 import { AuthRequest, clearSessionCookie, hashPassword, requireAuth, setSessionCookie, signSessionToken, verifyPassword, revokeSessionFromRequest } from '../../middleware/auth.ts';
 
@@ -137,9 +137,17 @@ export function registerAuthRoutes(apiRouter: Router) {
     }
   });
   
-  apiRouter.get('/auth/verify-email', async (req, res) => {
+  apiRouter.get('/auth/verify-email', (req, res) => {
     const token = typeof req.query.token === 'string' ? req.query.token : '';
-    if (!token || token.length > 128) return res.status(400).send('Invalid verification link.');
+    if (!/^[A-Za-z0-9_-]{40,128}$/.test(token)) return res.status(400).send('Invalid verification link.');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    return res.status(200).send(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Verify email | CareerOS</title><body style="font-family:system-ui;max-width:560px;margin:12vh auto;padding:24px;line-height:1.6"><h1>Verify your email</h1><p>Confirm this email address to activate your CareerOS account.</p><form method="post" action="/api/auth/verify-email"><input type="hidden" name="token" value="${token}"><button type="submit" style="padding:12px 18px;cursor:pointer">Verify email address</button></form></body></html>`);
+  });
+
+  apiRouter.post('/auth/verify-email', async (req, res) => {
+    const token = typeof req.body?.token === 'string' ? req.body.token : '';
+    if (!/^[A-Za-z0-9_-]{40,128}$/.test(token)) return res.status(400).send('Invalid verification link.');
     try {
       const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
       const result = await db.execute(sql`
@@ -180,20 +188,66 @@ export function registerAuthRoutes(apiRouter: Router) {
     return res.status(202).json({ message: 'If an unverified account exists for that address, a new verification link has been sent.' });
   });
 
-  apiRouter.post('/auth/forgot-password', authRateLimit(3, 60 * 60 * 1000), (_req, res) => {
-    // Never generate or return a reset code to the browser. A delivery provider must be
-    // configured before password recovery can be enabled safely.
-    res.status(503).json({
-      error: 'Password recovery is temporarily unavailable because email delivery is not configured. Contact support for account assistance.',
-    });
+  apiRouter.post('/auth/forgot-password', authRateLimit(3, 60 * 60 * 1000), async (req, res) => {
+    const email = String(req.body?.email || '').toLowerCase().trim();
+    const genericResponse = { message: 'If a CareerOS account exists for that address, a password reset code has been sent.' };
+    try {
+      if (email.length <= 254 && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) && process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL) {
+        const rows = await db.select().from(users).where(eq(users.email, email)).limit(1);
+        const user = rows[0];
+        if (user?.passwordHash) {
+          const code = String(crypto.randomInt(100000, 1000000));
+          const codeHash = crypto.createHash('sha256').update(code).digest('hex');
+          await db.update(users).set({
+            resetTokenHash: codeHash,
+            resetTokenExpiresAt: new Date(Date.now() + 15 * 60 * 1000),
+          }).where(eq(users.id, user.id));
+          try {
+            await sendPasswordResetCode(email, code);
+          } catch (deliveryError) {
+            await db.update(users).set({ resetTokenHash: null, resetTokenExpiresAt: null }).where(eq(users.id, user.id));
+            throw deliveryError;
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Password reset request failed:', error);
+    }
+    return res.status(202).json(genericResponse);
   });
-  
-  apiRouter.post('/auth/reset-password', authRateLimit(5, 15 * 60 * 1000), (_req, res) => {
-    res.status(503).json({
-      error: 'Password recovery is temporarily unavailable because email delivery is not configured. Contact support for account assistance.',
-    });
+
+  apiRouter.post('/auth/reset-password', authRateLimit(5, 15 * 60 * 1000), async (req, res) => {
+    const email = String(req.body?.email || '').toLowerCase().trim();
+    const code = String(req.body?.code || '').trim();
+    const newPassword = req.body?.newPassword;
+    if (!/^[0-9]{6}$/.test(code) || typeof newPassword !== 'string' || newPassword.length < 12 || newPassword.length > 128) {
+      return res.status(400).json({ error: 'Enter the 6-digit code and a password between 12 and 128 characters.' });
+    }
+    try {
+      const rows = await db.select().from(users).where(eq(users.email, email)).limit(1);
+      const user = rows[0];
+      if (!user?.passwordHash || !user.resetTokenHash || !user.resetTokenExpiresAt || user.resetTokenExpiresAt.getTime() <= Date.now()) {
+        return res.status(400).json({ error: 'The reset code is invalid or has expired. Request a new code.' });
+      }
+      const submittedHash = crypto.createHash('sha256').update(code).digest();
+      const storedHash = Buffer.from(user.resetTokenHash, 'hex');
+      if (storedHash.length !== submittedHash.length || !crypto.timingSafeEqual(storedHash, submittedHash)) {
+        return res.status(400).json({ error: 'The reset code is invalid or has expired. Request a new code.' });
+      }
+      const passwordHash = await hashPassword(newPassword);
+      await db.update(users).set({
+        passwordHash,
+        resetTokenHash: null,
+        resetTokenExpiresAt: null,
+      }).where(eq(users.id, user.id));
+      await db.execute(sql`UPDATE careeros_sessions SET revoked_at = COALESCE(revoked_at, NOW()) WHERE user_uid = ${user.uid}`);
+      return res.json({ message: 'Password updated. Sign in with your new password.' });
+    } catch (error) {
+      console.error('Password reset failed:', error);
+      return res.status(503).json({ error: 'Password reset is temporarily unavailable. Please retry.' });
+    }
   });
-  
+
   apiRouter.get('/auth/me', requireAuth, async (req: AuthRequest, res) => {
     try {
       const user = req.dbUser!;
