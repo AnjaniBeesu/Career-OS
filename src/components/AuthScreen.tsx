@@ -39,7 +39,6 @@ export function AuthScreen() {
   const [resetStep, setResetStep] = useState<'request' | 'verify'>('request');
   const [resetCode, setResetCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
-  const [demoCodeHint, setDemoCodeHint] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -76,9 +75,6 @@ export function AuthScreen() {
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Could not request password reset');
-        if (data.demoResetCode) {
-          setDemoCodeHint(data.demoResetCode);
-        }
         setResetStep('verify');
         showToast({ title: 'Reset code ready', description: data.message, variant: 'info' });
       } else {
@@ -92,7 +88,6 @@ export function AuthScreen() {
         showToast({ title: 'Password updated', description: 'Sign in with your new password.', variant: 'success' });
         setMode('login');
         setResetStep('request');
-        setDemoCodeHint(null);
       }
     } catch (err: any) {
       setError(err?.message || 'Password reset failed');
@@ -176,7 +171,7 @@ export function AuthScreen() {
 
           {error && (
             <div className="mb-5 p-3 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400 text-sm space-y-2">
-              <p>{error}</p>
+              <p role="alert" aria-live="assertive">{error}</p>
               {mode === 'login' && error.toLowerCase().includes('invalid email or password') && (
                 <button
                   type="button"
@@ -213,11 +208,6 @@ export function AuthScreen() {
 
               {resetStep === 'verify' && (
                 <>
-                  {demoCodeHint && (
-                    <div className="p-3 rounded-lg border border-[#E7DDD4] dark:border-[#292929] bg-[#F7F3EF] dark:bg-[#151515] text-xs text-[#82766E] dark:text-[#A0A0A0]">
-                      One-time verification code: <span className="font-mono font-semibold text-[#211A16] dark:text-[#FFD600]">{demoCodeHint}</span>
-                    </div>
-                  )}
                   <div>
                     <label className="block text-xs font-medium text-[#82766E] dark:text-[#A0A0A0] mb-1.5">
                       6-digit verification code
