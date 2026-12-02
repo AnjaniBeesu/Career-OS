@@ -1,0 +1,124 @@
+import 'dotenv/config';
+import express from 'express';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { and, eq } from 'drizzle-orm';
+import { db } from './src/db/index.ts';
+import { integrations } from './src/db/schema.ts';
+import { apiRouter } from './src/server/routes.ts';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+async function startServer() {
+  const app = express();
+  const PORT = 3000;
+
+  app.use(express.json({ limit: '12mb' }));
+
+  // Mount API routes
+  app.use('/api', apiRouter);
+
+  // GitHub OAuth Callback (handles trailing slash variations)
+  app.get(['/auth/github/callback', '/auth/github/callback/'], async (req, res) => {
+    try {
+      const { code, state } = req.query;
+      if (!code || !state || !process.env.GITHUB_CLIENT_ID || !process.env.GITHUB_CLIENT_SECRET) {
+        return res.status(400).send('Missing GitHub OAuth code or configuration.');
+      }
+      const parsedState = JSON.parse(Buffer.from(String(state), 'base64url').toString('utf8'));
+      const userId = Number(parsedState.userId);
+
+      const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          client_id: process.env.GITHUB_CLIENT_ID,
+          client_secret: process.env.GITHUB_CLIENT_SECRET,
+          code: String(code),
+          redirect_uri: `${process.env.APP_URL}/auth/github/callback`,
+        }),
+      });
+      const tokenData: any = await tokenRes.json();
+      if (!tokenData.access_token) {
+        return res.status(400).send('GitHub OAuth token exchange failed.');
+      }
+
+      const ghUserRes = await fetch('https://api.github.com/user', {
+        headers: {
+          Authorization: `Bearer ${tokenData.access_token}`,
+          Accept: 'application/vnd.github+json',
+        },
+      });
+      const ghUser: any = await ghUserRes.json();
+
+      const existing = await db
+        .select()
+        .from(integrations)
+        .where(and(eq(integrations.userId, userId), eq(integrations.provider, 'github')))
+        .limit(1);
+
+      if (existing.length) {
+        await db
+          .update(integrations)
+          .set({
+            username: ghUser.login || '',
+            accessToken: tokenData.access_token,
+            status: 'connected',
+            syncMode: 'oauth',
+            lastSyncedAt: new Date(),
+          })
+          .where(eq(integrations.id, existing[0].id));
+      } else {
+        await db.insert(integrations).values({
+          userId,
+          provider: 'github',
+          username: ghUser.login || '',
+          accessToken: tokenData.access_token,
+          status: 'connected',
+          syncMode: 'oauth',
+          lastSyncedAt: new Date(),
+        });
+      }
+
+      res.send(`<!doctype html><html><body style="background:#0A0A0A;color:#fff;font-family:sans-serif;padding:24px;">
+        <script>
+          if (window.opener) {
+            window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', provider: 'github' }, '*');
+            window.close();
+          } else {
+            window.location.href = '/';
+          }
+        </script>
+        <p>GitHub connected successfully. This window will close automatically.</p>
+      </body></html>`);
+    } catch (error) {
+      console.error('GitHub OAuth callback error:', error);
+      res.status(500).send('Failed to complete GitHub authentication.');
+    }
+  });
+
+  if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distPath = path.resolve(__dirname, 'dist');
+    app.use(express.static(distPath));
+    app.get('*', (_req, res) => {
+      res.sendFile(path.join(distPath, 'index.html'));
+    });
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`CareerOS server running on port ${PORT}`);
+  });
+}
+
+startServer();
