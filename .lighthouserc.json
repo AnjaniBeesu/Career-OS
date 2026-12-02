@@ -43,7 +43,8 @@
       }
     },
     "upload": {
-      "target": "filesystem",\n      "outputDir": ".lighthouseci"
+      "target": "filesystem",
+      "outputDir": ".lighthouseci"
     }
   }
 }
