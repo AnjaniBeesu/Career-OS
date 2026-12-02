@@ -29,7 +29,7 @@ async function walk(directory) {
 for (const file of await walk(inputDir)) {
   const metadata = await sharp(file).metadata();
   const base = path.basename(file, path.extname(file)).replace(/[^a-zA-Z0-9_-]/g, '-');
-  for (const width of widths.filter((candidate) => !metadata.width || candidate < metadata.width)) {
+  const targetWidths = widths.filter((candidate) => !metadata.width || candidate <= metadata.width);\n  if (targetWidths.length === 0 && metadata.width) targetWidths.push(metadata.width);\n  for (const width of targetWidths) {
     await sharp(file).resize({ width, withoutEnlargement: true }).avif({ quality: 55 }).toFile(path.join(outputDir, `${base}-${width}.avif`));
     await sharp(file).resize({ width, withoutEnlargement: true }).webp({ quality: 78 }).toFile(path.join(outputDir, `${base}-${width}.webp`));
     converted += 2;
