@@ -1,0 +1,131 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CareerOS API",
+    "version": "1.0.0",
+    "description": "Initial contract for health, authentication, roadmap, and AI agent endpoints."
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health check",
+        "responses": {
+          "200": {
+            "description": "Service is healthy"
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "summary": "Register and request email verification",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 128
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Verification required"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "503": {
+            "description": "Email delivery unavailable"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Create authenticated session",
+        "responses": {
+          "200": {
+            "description": "Authenticated"
+          },
+          "401": {
+            "description": "Invalid credentials"
+          },
+          "403": {
+            "description": "Email not verified"
+          }
+        }
+      }
+    },
+    "/roadmap": {
+      "get": {
+        "summary": "List authenticated user's roadmap",
+        "responses": {
+          "200": {
+            "description": "Roadmap milestones"
+          },
+          "401": {
+            "description": "Authentication required"
+          }
+        }
+      }
+    },
+    "/roadmap/milestones": {
+      "post": {
+        "summary": "Create roadmap milestone",
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Authentication required"
+          }
+        }
+      }
+    },
+    "/agent/chat": {
+      "post": {
+        "summary": "Send a message to CareerOS AI agent",
+        "responses": {
+          "200": {
+            "description": "Assistant response"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "429": {
+            "description": "AI quota exceeded"
+          }
+        }
+      }
+    }
+  }
+}
