@@ -60,12 +60,12 @@ test('critical user journey: register, verify, login, roadmap, chat and logout',
   expect(chat.status).toBe(200);
   expect(chat.body.message.content).toContain('E2E mock response');
 
-  await page.getByRole('button', { name: /02\\. roadmap/i }).click();
+  await page.getByRole('button', { name: /02\. roadmap/i }).click();
   await expect(page.getByRole('heading', { name: /what.s next/i })).toBeVisible();
   axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations).toEqual([]);
 
-  await page.getByRole('button', { name: /08\\. career ai agent/i }).click();
+  await page.getByRole('button', { name: /08\. career ai agent/i }).click();
   await expect(page.getByRole('heading', { name: /careeros ai strategist/i })).toBeVisible();
   axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations).toEqual([]);
