@@ -45,6 +45,8 @@ jobs:
       RESEND_API_URL: http://127.0.0.1:4010/emails
       APP_URL: http://127.0.0.1:3000
       E2E_TEST_MODE: 'true'
+      GITHUB_CLIENT_ID: e2e-github-client-id
+      GITHUB_CLIENT_SECRET: e2e-github-client-secret
       E2E_BASE_URL: http://127.0.0.1:3000
       TEST_BASE_URL: http://127.0.0.1:3000
     steps:
@@ -74,7 +76,7 @@ jobs:
         run: node tests/mock-mailer.mjs > /tmp/careeros-mailer.log 2>&1 &
       - name: Start CareerOS against CI PostgreSQL
         run: |
-          bun run dev > /tmp/careeros-server.log 2>&1 &
+          bun run dev:e2e > /tmp/careeros-server.log 2>&1 &
           for attempt in $(seq 1 60); do
             if curl --silent --fail http://127.0.0.1:3000/api/health; then exit 0; fi
             sleep 2
