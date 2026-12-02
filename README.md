@@ -1,6 +1,6 @@
 # CareerOS — Your Career, Connected.
 
-![Codecov](https://codecov.io/gh/AnjaniBeesu/Career-OS/branch/main/graph/badge.svg?token=CAREEROS_PUBLIC_BADGE)
+![Codecov](https://codecov.io/gh/AnjaniBeesu/Career-OS/branch/main/graph/badge.svg)
 
 **From career uncertainty to a structured, actionable career journey.**
 
