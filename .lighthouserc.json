@@ -1,0 +1,49 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "bun run preview -- --host 127.0.0.1",
+      "startServerReadyPattern": "Local:.*4173",
+      "url": [
+        "http://127.0.0.1:4173/"
+      ],
+      "numberOfRuns": 2
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": [
+          "error",
+          {
+            "minScore": 0.7
+          }
+        ],
+        "categories:accessibility": [
+          "error",
+          {
+            "minScore": 0.9
+          }
+        ],
+        "categories:seo": [
+          "error",
+          {
+            "minScore": 0.9
+          }
+        ],
+        "resource-summary:script:size": [
+          "warn",
+          {
+            "maxNumericValue": 450000
+          }
+        ],
+        "resource-summary:stylesheet:size": [
+          "warn",
+          {
+            "maxNumericValue": 70000
+          }
+        ]
+      }
+    },
+    "upload": {
+      "target": "temporary-public-storage"
+    }
+  }
+}
