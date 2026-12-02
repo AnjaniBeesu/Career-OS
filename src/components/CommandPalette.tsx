@@ -46,6 +46,15 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
   >([]);
 
   useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
+  useEffect(() => {
     if (!open) {
       setQuery('');
       setResults([]);
@@ -82,13 +91,19 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="command-palette-title"
+        tabIndex={-1}
         className="w-full max-w-xl rounded-xl border border-[#E7DDD4] dark:border-[#292929] bg-[#FFFFFF] dark:bg-[#151515] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#E7DDD4] dark:border-[#292929]">
+          <h2 id="command-palette-title" className="sr-only">Search CareerOS</h2>
           <Search className="w-4 h-4 text-[#82766E] dark:text-[#A0A0A0]" />
           <input
             autoFocus
+            aria-label="Search CareerOS"
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -96,7 +111,9 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
             className="flex-1 bg-transparent text-sm focus:outline-none text-[#211A16] dark:text-white"
           />
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close search"
             className="p-1 text-[#82766E] dark:text-[#A0A0A0] hover:text-[#211A16] dark:hover:text-white"
           >
             <X className="w-4 h-4" />
@@ -130,7 +147,7 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
             </div>
           )}
 
-          <div>
+          <div role="group" aria-label="Navigation">
             <p className="px-3 py-1 text-xs font-medium text-[#82766E] dark:text-[#A0A0A0]">
               Navigation
             </p>
