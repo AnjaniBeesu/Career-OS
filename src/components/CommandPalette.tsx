@@ -97,6 +97,22 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
         tabIndex={-1}
         className="w-full max-w-xl rounded-xl border border-[#E7DDD4] dark:border-[#292929] bg-[#FFFFFF] dark:bg-[#151515] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={(event) => {
+          if (event.key !== 'Tab') return;
+          const focusable = event.currentTarget.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+          );
+          if (!focusable.length) return;
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }}
       >
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#E7DDD4] dark:border-[#292929]">
           <h2 id="command-palette-title" className="sr-only">Search CareerOS</h2>
