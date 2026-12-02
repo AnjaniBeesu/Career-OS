@@ -59,7 +59,7 @@ import {
   logActivity,
   recalculateReadinessScore,
 } from '../readiness.ts';
-import { authRateLimit, formatAiRouteError } from './routeUtils.ts';
+import { aiUsageLimit, authRateLimit, formatAiRouteError } from './routeUtils.ts';
 
 export function registerProjectsRoutes(apiRouter: Router) {
   // ========================
@@ -206,7 +206,7 @@ export function registerProjectsRoutes(apiRouter: Router) {
     }
   });
   
-  apiRouter.post('/projects/:id/ai-review', requireAuth, async (req: AuthRequest, res) => {
+  apiRouter.post('/projects/:id/ai-review', requireAuth, aiUsageLimit(), async (req: AuthRequest, res) => {
     try {
       const userId = req.dbUser!.id;
       const id = Number(req.params.id);
@@ -227,7 +227,7 @@ export function registerProjectsRoutes(apiRouter: Router) {
     }
   });
   
-  apiRouter.post('/projects/ai-suggest', requireAuth, async (req: AuthRequest, res) => {
+  apiRouter.post('/projects/ai-suggest', requireAuth, aiUsageLimit(), async (req: AuthRequest, res) => {
     try {
       const suggestions = await adviseProject(req.dbUser!.id);
       res.json({ suggestions });
