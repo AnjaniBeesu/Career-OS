@@ -297,6 +297,9 @@ export function registerAuthRoutes(apiRouter: Router) {
           .where(and(eq(learningItems.userId, profile.userId), eq(learningItems.status, 'completed'))),
       ]);
   
+      // This is intentionally public profile data; short edge caching is safe for this route only.
+      // Express ETag generation provides conditional revalidation; private API routes remain no-store.
+      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
       res.json({
         candidate: {
           name: userRows[0]?.name || 'CareerOS Builder',
