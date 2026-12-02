@@ -9,7 +9,7 @@ import { AuthRequest, requireAuth } from '../../middleware/auth.ts';
 import { generateOnboardingCareerPlan, parseResumeFile } from '../ai.ts';
 
 import { recalculateReadinessScore } from '../readiness.ts';
-import { formatAiRouteError } from './routeUtils.ts';
+import { aiUsageLimit, formatAiRouteError } from './routeUtils.ts';
 
 export function registerDashboardRoutes(apiRouter: Router) {
   // ========================
@@ -94,7 +94,7 @@ export function registerDashboardRoutes(apiRouter: Router) {
     }
   });
   
-  apiRouter.post('/onboarding/parse-resume', requireAuth, async (req: AuthRequest, res) => {
+  apiRouter.post('/onboarding/parse-resume', requireAuth, aiUsageLimit(), async (req: AuthRequest, res) => {
     try {
       const { base64Data, mimeType } = req.body || {};
       if (!base64Data || !mimeType) {
@@ -109,7 +109,7 @@ export function registerDashboardRoutes(apiRouter: Router) {
     }
   });
   
-  apiRouter.post('/onboarding/complete', requireAuth, async (req: AuthRequest, res) => {
+  apiRouter.post('/onboarding/complete', requireAuth, aiUsageLimit(), async (req: AuthRequest, res) => {
     try {
       const userId = req.dbUser!.id;
       const {
