@@ -2,7 +2,7 @@ name: CareerOS quality checks
 
 on:
   push:
-    branches: [main, hardening/security-quality-a11y]
+    branches: [main]
   pull_request:
     branches: [main]
 
