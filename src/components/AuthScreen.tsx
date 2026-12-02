@@ -423,7 +423,6 @@ export function AuthScreen() {
           </div>
         </div>
       </aside>
-      </main>
     </div>
   );
 }
