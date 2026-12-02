@@ -21,7 +21,12 @@ import {
 } from '../readiness.ts';
 import { discoverLiveOpportunities, fetchExternalJobs } from '../integrations.ts';
 import { generateContentResilient } from '../geminiClient.ts';
-import { buildUserCareerContext, normalizeHorizon } from './context.ts';
+import {
+  buildUserCareerContext,
+  computePathMatchedKeywords,
+  extractProfileKeywords,
+  normalizeHorizon,
+} from './context.ts';
 
 export async function parseResumeFile(base64Data: string, mimeType: string) {
   const prompt = `Extract structured career onboarding details from this resume document. Return clean arrays for skills, projects, interests, and concise strings for education and career goals.`;
