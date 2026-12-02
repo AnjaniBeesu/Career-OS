@@ -21,7 +21,7 @@ export async function sendEmailVerification(email: string, token: string): Promi
   const verifyUrl = new URL('/api/auth/verify-email', baseUrl);
   verifyUrl.searchParams.set('token', token);
 
-  const response = await fetch('https://api.resend.com/emails', {
+  const response = await fetch(process.env.RESEND_API_URL || 'https://api.resend.com/emails', {
     method: 'POST',
     signal: AbortSignal.timeout(10000),
     headers: {
