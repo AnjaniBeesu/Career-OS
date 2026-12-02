@@ -112,7 +112,8 @@ export function AuthScreen() {
   return (
     <div className="min-h-screen w-full grid lg:grid-cols-2 bg-[#FFFFFF] dark:bg-[#0A0A0A] text-[#211A16] dark:text-[#FFFFFF]">
       {/* Left: Auth Form Panel */}
-      <div className="flex flex-col justify-between p-6 sm:p-10 lg:p-14 border-r border-[#E7DDD4] dark:border-[#292929]">
+      <a href="#auth-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-black">Skip to sign-in form</a>
+      <main id="auth-main" tabIndex={-1} className="flex flex-col justify-between p-6 sm:p-10 lg:p-14 border-r border-[#E7DDD4] dark:border-[#292929]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-[#5C3825] dark:bg-[#FFD600] text-white dark:text-[#0A0A0A] flex items-center justify-center font-display font-bold text-base">
@@ -188,16 +189,17 @@ export function AuthScreen() {
           )}
 
           {mode === 'forgot' ? (
-            <form onSubmit={handleForgotSubmit} className="space-y-4">
+            <form onSubmit={handleForgotSubmit} aria-busy={submitting} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-[#82766E] dark:text-[#A0A0A0] mb-1.5">
-                  Email address
-                </label>
+                <label htmlFor="auth-email" htmlFor="forgot-email" className="block text-xs font-medium text-[#82766E] dark:text-[#A0A0A0] mb-1.5">Email address</label>
                 <div className="relative">
                   <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#82766E] dark:text-[#A0A0A0]" />
                   <input
                     type="email"
+                    id="forgot-email"
                     required
+                    autoComplete="email"
+                    inputMode="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@university.edu"
@@ -209,12 +211,12 @@ export function AuthScreen() {
               {resetStep === 'verify' && (
                 <>
                   <div>
-                    <label className="block text-xs font-medium text-[#82766E] dark:text-[#A0A0A0] mb-1.5">
-                      6-digit verification code
-                    </label>
+                    <label htmlFor="reset-code" className="block text-xs font-medium text-[#82766E] dark:text-[#A0A0A0] mb-1.5">6-digit verification code</label>
                     <input
                       type="text"
-                      required
+                      id="reset-code"
+                    required
+                    autoComplete="one-time-code"
                       value={resetCode}
                       onChange={(e) => setResetCode(e.target.value)}
                       placeholder="123456"
@@ -222,12 +224,12 @@ export function AuthScreen() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#82766E] dark:text-[#A0A0A0] mb-1.5">
-                      New password
-                    </label>
+                    <label htmlFor="reset-new-password" className="block text-xs font-medium text-[#82766E] dark:text-[#A0A0A0] mb-1.5">New password</label>
                     <input
                       type="password"
-                      required
+                      id="reset-new-password"
+                    required
+                    autoComplete="new-password"
                       minLength={6}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
@@ -291,17 +293,17 @@ export function AuthScreen() {
                 <div className="border-t border-[#E7DDD4] dark:border-[#292929] w-full" />
               </div>
 
-              <form onSubmit={handleEmailSubmit} className="space-y-4">
+              <form onSubmit={handleEmailSubmit} aria-busy={submitting || googleSubmitting} className="space-y-4">
                 {mode === 'register' && (
                   <div>
-                    <label className="block text-xs font-medium text-[#82766E] dark:text-[#A0A0A0] mb-1.5">
-                      Full name
-                    </label>
+                    <label htmlFor="register-name" className="block text-xs font-medium text-[#82766E] dark:text-[#A0A0A0] mb-1.5">Full name</label>
                     <div className="relative">
                       <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#82766E] dark:text-[#A0A0A0]" />
                       <input
                         type="text"
-                        required
+                        id="register-name"
+                    required
+                    autoComplete="name"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Alex Rivera"
@@ -319,7 +321,10 @@ export function AuthScreen() {
                     <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#82766E] dark:text-[#A0A0A0]" />
                     <input
                       type="email"
-                      required
+                      id="auth-email"
+                    required
+                    autoComplete="email"
+                    inputMode="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@university.edu"
@@ -330,9 +335,7 @@ export function AuthScreen() {
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-medium text-[#82766E] dark:text-[#A0A0A0]">
-                      Password
-                    </label>
+                    <label htmlFor="auth-password" className="text-xs font-medium text-[#82766E] dark:text-[#A0A0A0]">Password</label>
                     {mode === 'login' && (
                       <button
                         type="button"
@@ -347,7 +350,9 @@ export function AuthScreen() {
                     <KeyRound className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#82766E] dark:text-[#A0A0A0]" />
                     <input
                       type={showPassword ? 'text' : 'password'}
-                      required
+                      id="auth-password"
+                    required
+                    autoComplete="current-password"
                       minLength={mode === 'register' ? 6 : undefined}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -384,7 +389,7 @@ export function AuthScreen() {
       </div>
 
       {/* Right: Architectural Visual Showcase */}
-      <div className="hidden lg:flex relative overflow-hidden bg-[#151515] items-end">
+      <aside aria-label="CareerOS overview" className="hidden lg:flex relative overflow-hidden bg-[#151515] items-end">
         <img
           src="/src/assets/images/careeros_auth_backdrop_1796206132985.jpg"
           alt="Minimalist career workspace desk"
@@ -417,7 +422,8 @@ export function AuthScreen() {
             </div>
           </div>
         </div>
-      </div>
+      </aside>
+      </main>
     </div>
   );
 }
