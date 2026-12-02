@@ -291,21 +291,40 @@ This separation helps keep sensitive credentials on the server and makes individ
 
 ## 6. Security and Data Management
 
-Career information can include personal and professional details, so access control and data handling are important parts of the application.
+CareerOS treats authentication, account ownership, and personal career data as server-side responsibilities.
 
-CareerOS implements several measures:
+Implemented controls include:
 
-- **Authentication:** Firebase Authentication supports Google sign-in and session handling. The backend also provides email-based registration and login functionality.
-- **Protected API routes:** Authenticated endpoints use server-side authentication middleware.
-- **Token handling:** Firebase ID tokens are retrieved for authenticated requests and maintained in React memory rather than browser local storage.
-- **Password security:** Email-based account passwords are hashed by the backend.
-- **User-specific data:** Career records and workspace information are associated with user accounts.
-- **Server-side AI credentials:** Gemini API credentials are configured through environment variables and used by backend services.
-- **OAuth integrations:** External integrations use server-side callback handling and stored integration records.
+- **Identity verification:** Firebase sign-in requires a verified email claim. Password-based accounts must complete a time-limited email verification link before login.
+- **Password storage:** Passwords are hashed with Node.js scrypt and per-password random salts. Passwords are never stored in plaintext.
+- **Password recovery:** One-time, short-lived reset codes are delivered through Resend. Reset codes are stored as SHA-256 hashes and successful password resets revoke existing CareerOS sessions.
+- **Revocable sessions:** Custom CareerOS sessions are HMAC-signed and backed by PostgreSQL session records. Every authenticated request checks that its session is active; logout revokes the current session.
+- **Shared rate limiting:** Authentication limits are stored in PostgreSQL, keyed by both client address and normalized account identifier. Limits are shared across server instances.
+- **AI usage controls:** Expensive AI endpoints enforce a per-user daily quota in PostgreSQL. Quota storage failures fail closed rather than bypassing the control.
+- **OAuth protection:** GitHub OAuth state is signed, short-lived, single-use, and bound to the browser that initiated the flow.
+- **Credential encryption:** GitHub OAuth access tokens are encrypted at rest using AES-256-GCM. The encryption key is derived from the server-side `SESSION_SECRET`.
+- **Protected API routes:** Personal workspace routes require server-side authentication and user-scoped database access.
+- **CSRF and browser protections:** Cookie-authenticated mutations require a same-origin signal. The server applies security headers, HSTS in production, and a nonce-based script CSP.
+- **Secret handling:** Gemini, Firebase Admin, GitHub OAuth, Resend, and database credentials are configured through server environment variables rather than committed source files.
 
-The intention is to ensure that personal career data is accessed through authenticated application flows rather than being treated as public information.
+### Required production configuration
 
----
+Configure the following values in the deployment environment. Do not commit real secrets.
+
+| Variable | Purpose |
+|---|---|
+| `SESSION_SECRET` | At least 32 characters; signs sessions and derives the GitHub-token encryption key. |
+| `APP_URL` | Public HTTPS application origin used for email verification and OAuth callbacks. |
+| `RESEND_API_KEY` | Sends verification and password-reset emails. |
+| `RESEND_FROM_EMAIL` | Verified sender identity configured in Resend. |
+| `GEMINI_API_KEY` | Server-side Gemini API access. |
+| `SQL_HOST`, `SQL_USER`, `SQL_PASSWORD`, `SQL_DB_NAME` | PostgreSQL connection configuration. |
+| `VITE_FIREBASE_*` | Firebase client project configuration. |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Optional GitHub OAuth integration. |
+
+The server creates the security-support tables and adds the email-verification column during startup. PostgreSQL must be reachable before the server starts. Password-based registration remains disabled until the Resend sender, API key, and public application URL are configured. Google sign-in continues to use Firebase's verified-email claim.
+
+Changing `SESSION_SECRET` invalidates existing custom sessions and prevents decryption of previously stored GitHub tokens. Treat it as a long-lived production secret and plan a credential re-encryption procedure before rotating it.
 
 ## 7. Technology Stack
 
