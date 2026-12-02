@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: careeros-quality-main
@@ -48,19 +48,6 @@ jobs:
           bun-version: latest
       - name: Install dependencies
         run: bun install
-      - name: Commit regenerated Bun lockfile
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          git fetch origin main
-          git show origin/main:bun.lock > /tmp/remote-bun.lock
-          if ! cmp -s bun.lock /tmp/remote-bun.lock; then
-            git reset --mixed origin/main
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add bun.lock
-            git commit -m 'chore: regenerate Bun lockfile'
-            git push origin HEAD:main
-          fi
       - name: Verify frozen dependency installation
         run: bun install --frozen-lockfile
       - name: Lint (zero warnings)
@@ -73,3 +60,7 @@ jobs:
         run: bun run typecheck
       - name: Production build
         run: bun run build
+      - name: Enforce bundle-size budgets
+        run: bun run size
+      - name: Lighthouse CI (performance, accessibility, SEO)
+        run: bunx lhci autorun
