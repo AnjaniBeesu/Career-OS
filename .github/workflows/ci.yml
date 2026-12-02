@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
@@ -26,8 +28,12 @@ jobs:
       - name: Install dependencies
         run: bun install
       - name: Commit regenerated Bun lockfile
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          if ! git diff --quiet -- bun.lock; then
+          git fetch origin main
+          git show origin/main:bun.lock > /tmp/remote-bun.lock
+          if ! cmp -s bun.lock /tmp/remote-bun.lock; then
+            git reset --soft origin/main
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git add bun.lock
