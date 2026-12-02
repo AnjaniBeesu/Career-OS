@@ -83,6 +83,13 @@ export function WorkspaceShell() {
   // Global Cmd+K / Ctrl+K shortcut
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+        setNotifOpen(false);
+        setAgentDrawerOpen(false);
+        setCommandOpen(false);
+        return;
+      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setCommandOpen((o) => !o);
@@ -148,7 +155,7 @@ export function WorkspaceShell() {
         </div>
 
         {/* Navigation Links */}
-        <nav className="space-y-1">
+        <nav aria-label="Primary navigation" className="space-y-1">
           {NAV_ITEMS.map((item) => {
             const active = activeModule === item.key;
             return (
@@ -159,6 +166,8 @@ export function WorkspaceShell() {
                   if (isMobile) setMobileMenuOpen(false);
                 }}
                 title={item.label}
+                aria-label={item.label}
+                aria-current={active ? 'page' : undefined}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                   active
                     ? 'bg-[#5C3825] dark:bg-[#FFD600] text-white dark:text-[#0A0A0A]'
@@ -208,8 +217,10 @@ export function WorkspaceShell() {
 
   return (
     <div className="min-h-screen flex bg-[#FFFFFF] dark:bg-[#0A0A0A] text-[#211A16] dark:text-[#FFFFFF]">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-black">Skip to main content</a>
       {/* Desktop Sidebar */}
       <aside
+        aria-label="Primary sidebar"
         className={`hidden md:flex flex-col shrink-0 border-r border-[#E7DDD4] dark:border-[#292929] bg-[#F7F3EF] dark:bg-[#151515] transition-all duration-200 ${
           sidebarCollapsed ? 'w-[68px]' : 'w-[244px]'
         }`}
@@ -224,6 +235,10 @@ export function WorkspaceShell() {
           onClick={() => setMobileMenuOpen(false)}
         >
           <aside
+            id="mobile-navigation"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
             className="w-64 h-full bg-[#F7F3EF] dark:bg-[#151515] border-r border-[#E7DDD4] dark:border-[#292929]"
             onClick={(e) => e.stopPropagation()}
           >
@@ -241,6 +256,8 @@ export function WorkspaceShell() {
               onClick={() => setMobileMenuOpen(true)}
               className="md:hidden p-1.5 rounded-lg border border-[#E7DDD4] dark:border-[#292929]"
               aria-label="Open menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
             >
               <Menu className="w-4 h-4" />
             </button>
@@ -276,6 +293,8 @@ export function WorkspaceShell() {
               <button
                 onClick={() => setNotifOpen((o) => !o)}
                 aria-label="Notifications"
+                aria-expanded={notifOpen}
+                aria-controls="notifications-panel"
                 className="relative p-2 rounded-lg border border-[#E7DDD4] dark:border-[#292929] bg-[#F7F3EF] dark:bg-[#151515]"
               >
                 <Bell className="w-4 h-4" />
@@ -287,7 +306,7 @@ export function WorkspaceShell() {
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 rounded-xl border border-[#E7DDD4] dark:border-[#292929] bg-[#FFFFFF] dark:bg-[#151515] shadow-xl p-4 z-50 space-y-3">
+                <div id="notifications-panel" role="region" aria-label="Notifications" className="absolute right-0 mt-2 w-80 rounded-xl border border-[#E7DDD4] dark:border-[#292929] bg-[#FFFFFF] dark:bg-[#151515] shadow-xl p-4 z-50 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold">Notifications</span>
                     {unreadCount > 0 && (
@@ -332,7 +351,7 @@ export function WorkspaceShell() {
         </header>
 
         {/* Active Module Viewport */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1380px] w-full mx-auto">
+        <main id="main-content" tabIndex={-1} aria-label={activeNav.label} className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1380px] w-full mx-auto">
           {loadingDash ? (
             <div className="space-y-6 animate-pulse">
               <div className="h-36 rounded-xl bg-[#F7F3EF] dark:bg-[#151515]" />
@@ -344,7 +363,7 @@ export function WorkspaceShell() {
               <div className="h-72 rounded-xl bg-[#F7F3EF] dark:bg-[#151515]" />
             </div>
           ) : dashError || !dashboard ? (
-            <div className="p-8 rounded-xl border border-[#E7DDD4] dark:border-[#292929] bg-[#F7F3EF] dark:bg-[#151515] text-center space-y-3">
+            <div role="alert" className="p-8 rounded-xl border border-[#E7DDD4] dark:border-[#292929] bg-[#F7F3EF] dark:bg-[#151515] text-center space-y-3">
               <p className="text-sm font-medium">{dashError || 'Workspace unavailable'}</p>
               <button
                 onClick={loadDashboard}
@@ -424,6 +443,9 @@ export function WorkspaceShell() {
           onClick={() => setAgentDrawerOpen(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="CareerOS AI assistant"
             className="w-full max-w-lg h-full bg-[#FFFFFF] dark:bg-[#151515] border-l border-[#E7DDD4] dark:border-[#292929] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
