@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { Request, Response, NextFunction } from 'express';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
+import { revokeStoredSession } from '../server/securityStore.ts';
 import { adminAuth } from '../lib/firebase-admin.ts';
 import { db } from '../db/index.ts';
 import { users } from '../db/schema.ts';
@@ -22,19 +23,18 @@ function getSessionSecret(): string {
   return configured;
 }
 
-export function signSessionToken(payload: { uid: string; email: string }): string {
-  const exp = Date.now() + 1000 * 60 * 60 * 24 * 7; // 7 days
-  const body = Buffer.from(JSON.stringify({ ...payload, exp })).toString('base64url');
-  const sig = crypto
-    .createHmac('sha256', getSessionSecret())
-    .update(body)
-    .digest('base64url');
+export async function signSessionToken(payload: { uid: string; email: string }): Promise<string> {
+  const exp = Date.now() + 1000 * 60 * 60 * 24 * 7;
+  const sid = crypto.randomUUID();
+  const body = Buffer.from(JSON.stringify({ ...payload, sid, exp })).toString('base64url');
+  const sig = crypto.createHmac('sha256', getSessionSecret()).update(body).digest('base64url');
+  await db.execute(sql`INSERT INTO careeros_sessions (session_id, user_uid, expires_at) VALUES (${sid}, ${payload.uid}, to_timestamp(${exp} / 1000.0))`);
   return `cos.${body}.${sig}`;
 }
 
 export function verifySessionToken(
   token: string
-): { uid: string; email: string; exp: number } | null {
+): { uid: string; email: string; sid: string; exp: number } | null {
   if (!token.startsWith('cos.')) return null;
   const parts = token.split('.');
   if (parts.length !== 3) return null;
@@ -51,7 +51,7 @@ export function verifySessionToken(
 
   try {
     const parsed = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
-    if (typeof parsed.uid !== 'string' || !parsed.uid || typeof parsed.email !== 'string' || !Number.isFinite(parsed.exp) || Date.now() >= parsed.exp) return null;
+    if (typeof parsed.uid !== 'string' || !parsed.uid || typeof parsed.email !== 'string' || typeof parsed.sid !== 'string' || !parsed.sid || !Number.isFinite(parsed.exp) || Date.now() >= parsed.exp) return null;
     return parsed;
   } catch {
     return null;
@@ -197,12 +197,16 @@ export const requireAuth = async (
       if (!payload) {
         return res.status(401).json({ error: 'Unauthorized: Session expired or invalid' });
       }
+      const sessionRows = await db.execute(sql`SELECT session_id FROM careeros_sessions WHERE session_id = ${payload.sid} AND user_uid = ${payload.uid} AND revoked_at IS NULL AND expires_at > NOW() LIMIT 1`);
+      if (!sessionRows.rows.length) {
+        return res.status(401).json({ error: 'Unauthorized: Session has been revoked or expired' });
+      }
       const rows = await db
         .select()
         .from(users)
         .where(eq(users.uid, payload.uid))
         .limit(1);
-      if (!rows.length) {
+      if (!rows.length || rows[0].email.toLowerCase() !== payload.email.toLowerCase()) {
         return res.status(401).json({ error: 'Unauthorized: Account not found' });
       }
       await ensureProfileExists(rows[0].id, rows[0].name);
@@ -235,3 +239,12 @@ export const requireAuth = async (
     return res.status(401).json({ error: 'Unauthorized: Invalid authentication token' });
   }
 };
+
+export async function revokeSessionFromRequest(req: Request): Promise<void> {
+  const authHeader = req.headers.authorization;
+  const cookie = parseCookies(req.headers.cookie)[SESSION_COOKIE_NAME];
+  const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : cookie || '';
+  if (!token.startsWith('cos.')) return;
+  const payload = verifySessionToken(token);
+  if (payload) await revokeStoredSession(payload.sid, payload.uid);
+}
