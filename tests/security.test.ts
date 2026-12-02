@@ -95,3 +95,24 @@ test('registration cannot be enabled without configured email delivery', () => {
   assert.match(sender, /AbortSignal\.timeout/);
   assert.match(sender, /https:\/\/api\.resend\.com\/emails/);
 });
+
+test('password reset codes are one-time, time-limited, and revoke existing sessions', () => {
+  const routes = read('../src/server/routes/authRoutes.ts');
+  assert.match(routes, /randomInt\(100000, 1000000\)/);
+  assert.match(routes, /timingSafeEqual/);
+  assert.match(routes, /resetTokenExpiresAt/);
+  assert.match(routes, /UPDATE careeros_sessions SET revoked_at/);
+});
+
+test('AI provider errors are sanitized before returning to clients', () => {
+  const routes = read('../src/server/routes/routeUtils.ts');
+  assert.match(routes, /return \{ status: 500, message: fallback \}/);
+  assert.doesNotMatch(routes, /raw\.slice\(/);
+});
+
+test('all major workspace modules are split into on-demand chunks', () => {
+  const app = read('../src/App.tsx');
+  const workspace = read('../src/components/WorkspaceShell.tsx');
+  assert.match(app, /lazy\(\(\) => import\(/);
+  assert.equal((workspace.match(/const \w+View = lazy\(/g) || []).length >= 9, true);
+});
