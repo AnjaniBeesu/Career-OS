@@ -59,7 +59,7 @@ import {
   logActivity,
   recalculateReadinessScore,
 } from '../readiness.ts';
-import { authRateLimit, formatAiRouteError } from './routeUtils.ts';
+import { aiUsageLimit, authRateLimit, formatAiRouteError } from './routeUtils.ts';
 
 export function registerDiscoverRoutes(apiRouter: Router) {
   // ========================
@@ -79,7 +79,7 @@ export function registerDiscoverRoutes(apiRouter: Router) {
     }
   });
   
-  apiRouter.post('/discover/generate', requireAuth, async (req: AuthRequest, res) => {
+  apiRouter.post('/discover/generate', requireAuth, aiUsageLimit(), async (req: AuthRequest, res) => {
     try {
       const focus = String(req.body?.focus || '');
       const created = await generateCareerDiscoveries(req.dbUser!.id, focus);
