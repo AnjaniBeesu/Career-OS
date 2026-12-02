@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   CheckCircle2,
@@ -45,58 +45,65 @@ export function DashboardView({ data, onRefresh, onNavigate, onOpenAgent }: Dash
 
   const { user, profile, snapshot, primaryPath, milestones, learningItems, projects, jobApplications, activities } = data;
 
-  const completedMilestones = milestones.filter((m) => m.status === 'completed');
-  const activeMilestones = milestones.filter((m) => m.status !== 'completed');
+  const completedMilestones = useMemo(
+    () => milestones.filter((milestone) => milestone.status === 'completed'),
+    [milestones]
+  );
+  const activeMilestones = useMemo(
+    () => milestones.filter((milestone) => milestone.status !== 'completed'),
+    [milestones]
+  );
   const currentMilestone = activeMilestones[0] || null;
   const nextMilestone = activeMilestones[1] || null;
   const milestoneCompletionPct = milestones.length
     ? Math.round((completedMilestones.length / milestones.length) * 100)
     : 0;
 
-  // Real data-derived readiness breakdown chart
-  const breakdownData = [
-    {
-      name: 'Milestones',
-      completed: milestones.filter((m) => m.status === 'completed').length,
-      total: Math.max(1, milestones.length),
-      pct: milestones.length
-        ? Math.round((milestones.filter((m) => m.status === 'completed').length / milestones.length) * 100)
-        : 0,
-    },
-    {
-      name: 'Skills',
-      completed: snapshot.skillsAcquired,
-      total: Math.max(1, snapshot.skillsAcquired + snapshot.skillsRemaining),
-      pct:
-        snapshot.skillsAcquired + snapshot.skillsRemaining > 0
-          ? Math.round(
-              (snapshot.skillsAcquired / (snapshot.skillsAcquired + snapshot.skillsRemaining)) * 100
-            )
-          : 0,
-    },
-    {
-      name: 'Projects',
-      completed: snapshot.projectsCompleted,
-      total: Math.max(2, snapshot.totalProjects),
-      pct: Math.min(100, snapshot.projectsCompleted * 35),
-    },
-    {
-      name: 'Learning',
-      completed: learningItems.filter((l) => l.status === 'completed').length,
-      total: Math.max(1, learningItems.length),
-      pct: learningItems.length
-        ? Math.round(
-            learningItems.reduce((acc, l) => acc + l.progressPercent, 0) / learningItems.length
-          )
-        : 0,
-    },
-    {
-      name: 'ATS Score',
-      completed: data.resumes[0]?.atsScore || 0,
-      total: 100,
-      pct: data.resumes[0]?.atsScore || 0,
-    },
-  ];
+  // Keep chart derivation stable during unrelated UI state updates.
+  const breakdownData = useMemo(() => {
+    const skillTotal = snapshot.skillsAcquired + snapshot.skillsRemaining;
+    const completedLearning = learningItems.filter((item) => item.status === 'completed').length;
+    const averageLearningProgress = learningItems.length
+      ? Math.round(
+          learningItems.reduce((total, item) => total + item.progressPercent, 0) /
+            learningItems.length
+        )
+      : 0;
+    const atsScore = data.resumes[0]?.atsScore || 0;
+
+    return [
+      {
+        name: 'Milestones',
+        completed: completedMilestones.length,
+        total: Math.max(1, milestones.length),
+        pct: milestoneCompletionPct,
+      },
+      {
+        name: 'Skills',
+        completed: snapshot.skillsAcquired,
+        total: Math.max(1, skillTotal),
+        pct: skillTotal ? Math.round((snapshot.skillsAcquired / skillTotal) * 100) : 0,
+      },
+      {
+        name: 'Projects',
+        completed: snapshot.projectsCompleted,
+        total: Math.max(2, snapshot.totalProjects),
+        pct: Math.min(100, snapshot.projectsCompleted * 35),
+      },
+      {
+        name: 'Learning',
+        completed: completedLearning,
+        total: Math.max(1, learningItems.length),
+        pct: averageLearningProgress,
+      },
+      {
+        name: 'ATS Score',
+        completed: atsScore,
+        total: 100,
+        pct: atsScore,
+      },
+    ];
+  }, [completedMilestones.length, data.resumes, learningItems, milestoneCompletionPct, milestones.length, snapshot]);
 
   const handleGenerateDailyPlan = async () => {
     setLoadingPlan(true);
