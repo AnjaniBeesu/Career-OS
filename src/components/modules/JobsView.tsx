@@ -70,7 +70,7 @@ export function JobsView({
     setLoadingJobs(true);
     try {
       const res = await apiFetch<{ jobs: any[]; sourcesStatus: any[]; launchers: any[] }>(
-        \`/api/jobs/discover?q=\${encodeURIComponent(q)}&type=\${encodeURIComponent(type)}\`
+        `/api/jobs/discover?q=${encodeURIComponent(q)}&type=${encodeURIComponent(type)}`
       );
       setJobs(res.jobs || []);
       setSourcesStatus(res.sourcesStatus || []);
@@ -95,7 +95,7 @@ export function JobsView({
       });
       await loadApplications();
       await onDataChanged();
-      showToast({ title: \`Saved \${job.role} @ \${job.company}\`, variant: 'success' });
+      showToast({ title: `Saved ${job.role} @ ${job.company}`, variant: 'success' });
     } catch (err: any) {
       showToast({ title: 'Could not save job', description: err.message, variant: 'error' });
     }
@@ -126,7 +126,7 @@ export function JobsView({
 
   const handleUpdateStage = async (id: number, stage: JobApplicationItem['stage']) => {
     try {
-      await apiFetch(\`/api/jobs/applications/\${id}\`, {
+      await apiFetch(`/api/jobs/applications/${id}`, {
         method: 'PATCH',
         body: JSON.stringify({ stage }),
       });
@@ -203,17 +203,17 @@ export function JobsView({
         <div className="flex items-center gap-1 p-1 rounded-lg bg-[#F7F3EF] dark:bg-[#151515] border border-[#E7DDD4] dark:border-[#292929] w-fit">
           {[
             { id: 'discover', label: 'Discover Roles' },
-            { id: 'pipeline', label: \`Tracker (\${applications.length})\` },
+            { id: 'pipeline', label: `Tracker (${applications.length})` },
             { id: 'interview', label: 'Interview Prep' },
           ].map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id as any)}
-              className={\`px-3.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors \${
+              className={`px-3.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                 tab === t.id
                   ? 'bg-[#FFFFFF] dark:bg-[#0A0A0A] text-[#211A16] dark:text-white shadow-xs'
                   : 'text-[#82766E] dark:text-[#A0A0A0]'
-              }\`}
+              }`}
             >
               {t.label}
             </button>
@@ -272,7 +272,7 @@ export function JobsView({
             <div className="flex flex-wrap items-center gap-4 text-xs text-[#82766E] dark:text-[#A0A0A0]">
               {sourcesStatus.map((s) => (
                 <span key={s.source} className="font-mono">
-                  {s.source}: {s.status === 'live' ? \`\${s.count} live listings\` : 'temporarily unavailable'}
+                  {s.source}: {s.status === 'live' ? `${s.count} live listings` : 'temporarily unavailable'}
                 </span>
               ))}
             </div>
@@ -313,7 +313,7 @@ export function JobsView({
                       </div>
                       <h3 className="font-display text-base font-semibold">{job.role}</h3>
                       <p className="text-xs text-[#82766E] dark:text-[#A0A0A0] mt-1">
-                        {job.location} · {job.jobType} {job.salary !== 'Not disclosed' ? \`· \${job.salary}\` : ''}
+                        {job.location} · {job.jobType} {job.salary !== 'Not disclosed' ? `· ${job.salary}` : ''}
                       </p>
                       <p className="text-xs text-[#82766E] dark:text-[#A0A0A0] mt-2 line-clamp-2 leading-relaxed">
                         {job.description}
@@ -452,7 +452,7 @@ export function JobsView({
                           <button
                             onClick={async () => {
                               try {
-                                await apiFetch(\`/api/jobs/applications/\${app.id}\`, { method: 'DELETE' });
+                                await apiFetch(`/api/jobs/applications/${app.id}`, { method: 'DELETE' });
                                 await loadApplications();
                                 await onDataChanged();
                                 showToast({ title: 'Application removed', variant: 'success' });
@@ -512,11 +512,11 @@ export function JobsView({
                   <button
                     key={m}
                     onClick={() => setPrepMode(m)}
-                    className={\`py-2 rounded-lg border text-xs font-medium capitalize \${
+                    className={`py-2 rounded-lg border text-xs font-medium capitalize ${
                       prepMode === m
                         ? 'bg-[#5C3825] dark:bg-[#FFD600] text-white dark:text-[#0A0A0A] border-transparent'
                         : 'bg-[#FFFFFF] dark:bg-[#0A0A0A] border-[#E7DDD4] dark:border-[#292929]'
-                    }\`}
+                    }`}
                   >
                     {m} Round
                   </button>
@@ -551,11 +551,11 @@ export function JobsView({
                           setActiveQuestionIdx(idx);
                           setEvalResult(null);
                         }}
-                        className={\`w-6 h-6 rounded font-mono text-xs \${
+                        className={`w-6 h-6 rounded font-mono text-xs ${
                           idx === activeQuestionIdx
                             ? 'bg-[#5C3825] dark:bg-[#FFD600] text-white dark:text-[#0A0A0A]'
                             : 'bg-[#F7F3EF] dark:bg-[#0A0A0A]'
-                        }\`}
+                        }`}
                       >
                         {idx + 1}
                       </button>
