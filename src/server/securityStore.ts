@@ -19,8 +19,7 @@ export async function ensureSecurityTables(): Promise<void> {
     );
     CREATE TABLE IF NOT EXISTS careeros_sessions (
       session_id TEXT PRIMARY KEY,
-      user_uid TEXT NOT NULL,
-      token_version INTEGER NOT NULL DEFAULT 1,
+      user_uid TEXT NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       expires_at TIMESTAMPTZ NOT NULL,
       revoked_at TIMESTAMPTZ
