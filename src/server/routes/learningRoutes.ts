@@ -29,7 +29,7 @@ export function registerLearningRoutes(apiRouter: Router) {
       res.json({
         items: [...msLearn, ...directory],
       });
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to load learning catalog.' });
     }
   });
@@ -42,7 +42,7 @@ export function registerLearningRoutes(apiRouter: Router) {
         .where(eq(learningItems.userId, req.dbUser!.id))
         .orderBy(desc(learningItems.updatedAt));
       res.json(rows);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to fetch learning items.' });
     }
   });
@@ -82,7 +82,7 @@ export function registerLearningRoutes(apiRouter: Router) {
       await logActivity(userId, `Saved learning resource (${platform})`, inserted[0].title, 'learn');
       await recalculateReadinessScore(userId);
       res.status(201).json(inserted[0]);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to save learning item.' });
     }
   });
@@ -141,7 +141,7 @@ export function registerLearningRoutes(apiRouter: Router) {
   
       await recalculateReadinessScore(userId);
       res.json(updated[0]);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to update learning progress.' });
     }
   });
@@ -152,7 +152,7 @@ export function registerLearningRoutes(apiRouter: Router) {
         .delete(learningItems)
         .where(and(eq(learningItems.id, Number(req.params.id)), eq(learningItems.userId, req.dbUser!.id)));
       res.json({ ok: true });
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to delete learning item.' });
     }
   });
