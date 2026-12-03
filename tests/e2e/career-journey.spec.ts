@@ -49,6 +49,71 @@ test('critical user journey: register, verify, login, roadmap, chat and logout',
   expect(roadmap.status).toBe(201);
   expect(roadmap.body.title).toBe('Playwright roadmap milestone');
 
+  // Exercise the persistent workflows behind the remaining CareerOS pillars.
+  const callApi = async (path: string, method = 'GET', body?: unknown) =>
+    page.evaluate(async ({ path, method, body }) => {
+      const response = await fetch(path, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'CareerOS',
+        },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+      return { status: response.status, body: await response.json() };
+    }, { path, method, body });
+
+  const discoveries = await callApi('/api/discover');
+  expect(discoveries.status).toBe(200);
+  expect(Array.isArray(discoveries.body)).toBeTruthy();
+
+  const skill = await callApi('/api/skills', 'POST', { name: 'E2E TypeScript', proficiency: 75 });
+  expect(skill.status).toBe(201);
+  expect(skill.body.name).toBe('E2E TypeScript');
+  expect((await callApi(`/api/skills/${skill.body.id}`, 'PATCH', { proficiency: 90 })).body.proficiency).toBe(90);
+  expect((await callApi(`/api/skills/${skill.body.id}`, 'DELETE')).status).toBe(200);
+
+  const learning = await callApi('/api/learn/items', 'POST', {
+    title: 'E2E TypeScript course', platform: 'Test catalog', url: 'https://example.com/course',
+  });
+  expect(learning.status).toBe(201);
+  expect((await callApi(`/api/learn/items/${learning.body.id}`, 'PATCH', { progressPercent: 40 })).status).toBe(200);
+  expect((await callApi(`/api/learn/items/${learning.body.id}`, 'DELETE')).status).toBe(200);
+
+  const project = await callApi('/api/projects', 'POST', {
+    title: 'E2E portfolio project', techStack: ['TypeScript'], repoUrl: 'https://github.com/example/e2e',
+  });
+  expect(project.status).toBe(201);
+  expect(project.body.title).toBe('E2E portfolio project');
+  expect((await callApi(`/api/projects/${project.body.id}`, 'PATCH', { status: 'completed' })).status).toBe(200);
+  expect((await callApi(`/api/projects/${project.body.id}`, 'DELETE')).status).toBe(200);
+
+  const opportunity = await callApi('/api/opportunities/saved', 'POST', {
+    title: 'E2E open-source program', url: 'https://example.com/program',
+  });
+  expect(opportunity.status).toBe(201);
+  expect((await callApi(`/api/opportunities/saved/${opportunity.body.id}`, 'PATCH', { status: 'interested' })).status).toBe(200);
+  expect((await callApi(`/api/opportunities/saved/${opportunity.body.id}`, 'DELETE')).status).toBe(200);
+
+  const resume = await callApi('/api/resumes', 'POST', { title: 'E2E resume', targetRole: 'Frontend Engineer' });
+  expect(resume.status).toBe(201);
+  expect((await callApi(`/api/resumes/${resume.body.id}`, 'PATCH', { summary: 'E2E profile summary' })).status).toBe(200);
+  expect((await callApi(`/api/resumes/${resume.body.id}`, 'DELETE')).status).toBe(200);
+
+  const applications = await callApi('/api/jobs/applications', 'POST', {
+    company: 'E2E Company', role: 'Frontend Intern', url: 'https://example.com/job',
+  });
+  expect(applications.status).toBe(201);
+  expect((await callApi(`/api/jobs/applications/${applications.body.id}`, 'PATCH', { stage: 'Applied' })).status).toBe(200);
+  expect((await callApi(`/api/jobs/applications/${applications.body.id}`, 'DELETE')).status).toBe(200);
+
+  const conversation = await callApi('/api/agent/conversations', 'POST', { title: 'E2E career session' });
+  expect(conversation.status).toBe(201);
+  const messages = await callApi(`/api/agent/conversations/${conversation.body.id}/messages`);
+  expect(messages.status).toBe(200);
+  expect(Array.isArray(messages.body)).toBeTruthy();
+
+
   const chat = await page.evaluate(async () => {
     const response = await fetch('/api/agent/chat', {
       method: 'POST',
