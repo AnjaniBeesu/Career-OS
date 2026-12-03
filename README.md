@@ -434,6 +434,8 @@ This scorecard maps the implementation to the project's six evaluation areas. It
 | **Accessibility** | Automated Playwright accessibility checks using axe; keyboard and interaction coverage for key flows; semantic UI patterns and accessible controls are included in the frontend. Accessibility is tested as part of the browser workflow, but a full WCAG 2.2 AA audit has not been independently established. | `tests/e2e/accessibility.spec.ts`, `src/`, `playwright.config.ts`, `.github/workflows/e2e.yml` |
 | **Problem Statement Alignment** | Goes beyond static job listings by connecting career discovery, personalized roadmaps, skill development, project evidence, opportunities, professional identity, job preparation, and a context-aware AI career agent in one workflow. User profile and progress data inform recommendations across the eight pillars. | `src/`, `README.md` — The Eight Pillars and How CareerOS Works |
 
+For a requirement-to-code-to-test mapping, see the [CareerOS feature traceability matrix](docs/feature-traceability.md). It records current evidence and explicitly identifies areas without dedicated feature tests.
+
 ### Quality gates
 
 The repository defines repeatable commands for the main engineering checks:
