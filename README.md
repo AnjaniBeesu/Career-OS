@@ -416,6 +416,9 @@ CareerOS implements several measures:
 
 The intention is to ensure that personal career data is accessed through authenticated application flows rather than being treated as public information.
 
+For vulnerability reporting instructions, supported-version information, and the responsible disclosure process, see the repository's [Security Policy](SECURITY.md).
+
+
 ---
 
 ## 7.1 Engineering Scorecard
@@ -579,7 +582,11 @@ CareerOS brings several career-development workflows into one application. The p
 
 ---
 
-## 12. Built For
+## 12. License
+
+CareerOS is released under the [MIT License](LICENSE). You may use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the software subject to the terms and conditions in the license.
+
+## 13. Built For
 
 **Hack2Skill × Prompt War**
 
