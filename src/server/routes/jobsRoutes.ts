@@ -63,7 +63,7 @@ export function registerJobsRoutes(apiRouter: Router) {
         .where(eq(jobApplications.userId, req.dbUser!.id))
         .orderBy(desc(jobApplications.updatedAt));
       res.json(rows);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to load job applications.' });
     }
   });
@@ -100,7 +100,7 @@ export function registerJobsRoutes(apiRouter: Router) {
       await logActivity(userId, `Tracked ${inserted[0].stage} role`, `${inserted[0].role} at ${inserted[0].company}`, 'jobs');
       await recalculateReadinessScore(userId);
       res.status(201).json(inserted[0]);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to save job application.' });
     }
   });
@@ -127,7 +127,7 @@ export function registerJobsRoutes(apiRouter: Router) {
       await logActivity(userId, `Updated stage to ${updated[0].stage}`, `${updated[0].role} @ ${updated[0].company}`, 'jobs');
       await recalculateReadinessScore(userId);
       res.json(updated[0]);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to update job application.' });
     }
   });
@@ -138,7 +138,7 @@ export function registerJobsRoutes(apiRouter: Router) {
         .delete(jobApplications)
         .where(and(eq(jobApplications.id, Number(req.params.id)), eq(jobApplications.userId, req.dbUser!.id)));
       res.json({ ok: true });
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to delete job application.' });
     }
   });
