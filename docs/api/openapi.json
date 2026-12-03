@@ -10,6 +10,20 @@
       "url": "/api"
     }
   ],
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "careeros_session"
+      },
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "CareerOS session token or Firebase ID token"
+      }
+    }
+  },
   "paths": {
     "/health": {
       "get": {
@@ -84,6 +98,10 @@
     },
     "/roadmap": {
       "get": {
+        "security": [
+          { "sessionCookie": [] },
+          { "bearerAuth": [] }
+        ],
         "summary": "List authenticated user's roadmap",
         "responses": {
           "200": {
@@ -97,6 +115,10 @@
     },
     "/roadmap/milestones": {
       "post": {
+        "security": [
+          { "sessionCookie": [] },
+          { "bearerAuth": [] }
+        ],
         "summary": "Create roadmap milestone",
         "responses": {
           "201": {
@@ -113,6 +135,10 @@
     },
     "/agent/chat": {
       "post": {
+        "security": [
+          { "sessionCookie": [] },
+          { "bearerAuth": [] }
+        ],
         "summary": "Send a message to CareerOS AI agent",
         "responses": {
           "200": {
