@@ -198,6 +198,82 @@ CareerOS uses a layered client-server architecture. The React application handle
 
 **Data and credential boundary:** PostgreSQL stores persistent application data. Gemini credentials and OAuth client secrets are used by server-side code and should be supplied through environment variables rather than exposed in the browser.
 
+### REST API Endpoints
+
+All application API routes are mounted under the `/api` prefix. Protected endpoints require an authenticated session unless noted otherwise.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | Check API service health. |
+| `POST` | `/api/auth/register` | Register an account and initiate email verification. |
+| `POST` | `/api/auth/login` | Authenticate with email and password. |
+| `POST` | `/api/auth/logout` | Revoke the current session and clear the session cookie. |
+| `GET` | `/api/auth/verify-email` | Display the email-verification confirmation page. |
+| `POST` | `/api/auth/verify-email` | Verify an account using its email token. |
+| `GET` | `/api/dashboard` | Retrieve the user's dashboard and career progress data. |
+| `POST` | `/api/onboarding/parse-resume` | Extract profile information from an uploaded resume. |
+| `POST` | `/api/onboarding/complete` | Save onboarding details and initialize the career workspace. |
+| `PATCH` | `/api/profile` | Update the user's career profile. |
+| `GET` | `/api/discover` | Retrieve the user's saved career paths. |
+| `POST` | `/api/discover/generate` | Generate AI-assisted career path recommendations. |
+| `PATCH` | `/api/discover/:id/primary` | Set a career path as the user's primary direction. |
+| `PATCH` | `/api/discover/:id/compare` | Update a career path's comparison selection. |
+| `DELETE` | `/api/discover/:id` | Remove a saved career path. |
+| `GET` | `/api/roadmap` | Retrieve the user's career milestones. |
+| `POST` | `/api/roadmap/milestones` | Create a roadmap milestone. |
+| `PATCH` | `/api/roadmap/milestones/:id` | Update milestone details or progress. |
+| `DELETE` | `/api/roadmap/milestones/:id` | Delete a roadmap milestone. |
+| `POST` | `/api/roadmap/daily-plan` | Generate a daily action plan for the available time. |
+| `POST` | `/api/roadmap/recalibrate` | Recalibrate the roadmap using updated goals or constraints. |
+| `GET` | `/api/skills` | List the user's skills. |
+| `POST` | `/api/skills` | Add a skill to the user's profile. |
+| `PATCH` | `/api/skills/:id` | Update skill proficiency, status, or verification. |
+| `DELETE` | `/api/skills/:id` | Remove a skill. |
+| `GET` | `/api/learn/catalog` | Retrieve available learning resources. |
+| `GET` | `/api/learn/items` | List the user's saved learning activities. |
+| `POST` | `/api/learn/items` | Save a learning activity. |
+| `PATCH` | `/api/learn/items/:id` | Update learning progress or details. |
+| `DELETE` | `/api/learn/items/:id` | Remove a saved learning activity. |
+| `GET` | `/api/projects` | List the user's portfolio projects. |
+| `POST` | `/api/projects` | Create a project record. |
+| `PATCH` | `/api/projects/:id` | Update project details and portfolio status. |
+| `DELETE` | `/api/projects/:id` | Delete a project. |
+| `POST` | `/api/projects/ai-suggest` | Generate AI-assisted project suggestions. |
+| `POST` | `/api/projects/:id/ai-review` | Generate AI feedback for a saved project. |
+| `GET` | `/api/opportunities/discover` | Discover external opportunities and curated ecosystem links. |
+| `GET` | `/api/opportunities/saved` | List bookmarked opportunities. |
+| `POST` | `/api/opportunities/saved` | Bookmark an opportunity. |
+| `PATCH` | `/api/opportunities/saved/:id` | Update a saved opportunity's status or reminder. |
+| `DELETE` | `/api/opportunities/saved/:id` | Remove a saved opportunity. |
+| `GET` | `/api/resumes` | List the user's saved resumes. |
+| `POST` | `/api/resumes` | Create a resume record. |
+| `PATCH` | `/api/resumes/:id` | Update resume content or metadata. |
+| `DELETE` | `/api/resumes/:id` | Delete a saved resume. |
+| `POST` | `/api/resumes/:id/ats-analyze` | Analyze a resume for ATS alignment. |
+| `POST` | `/api/identity/linkedin-bio` | Generate or improve LinkedIn profile content. |
+| `GET` | `/api/jobs/discover` | Retrieve external job listings. |
+| `GET` | `/api/jobs/applications` | List the user's tracked job applications. |
+| `POST` | `/api/jobs/applications` | Add a job application to the tracker. |
+| `PATCH` | `/api/jobs/applications/:id` | Update an application's status or details. |
+| `DELETE` | `/api/jobs/applications/:id` | Remove an application from the tracker. |
+| `POST` | `/api/jobs/match-analyze` | Analyze a job description against the user's profile. |
+| `POST` | `/api/jobs/interview-prep` | Generate tailored interview preparation. |
+| `GET` | `/api/agent/conversations` | List the user's AI Career Agent conversations. |
+| `POST` | `/api/agent/conversations` | Create an AI Career Agent conversation. |
+| `GET` | `/api/agent/conversations/:id/messages` | Retrieve messages for a conversation. |
+| `POST` | `/api/agent/chat` | Send a message to the context-aware AI Career Agent. |
+| `GET` | `/api/integrations` | List connected external integrations. |
+| `GET` | `/api/integrations/github/oauth-url` | Start the GitHub OAuth connection flow. |
+| `POST` | `/api/integrations/github/sync` | Sync GitHub repository information. |
+| `POST` | `/api/integrations/connect` | Save or update an integration connection. |
+| `DELETE` | `/api/integrations/:provider` | Disconnect an integration provider. |
+| `PATCH` | `/api/notifications/read-all` | Mark all notifications as read. |
+| `GET` | `/api/search` | Search across the user's CareerOS workspace. |
+
+The GitHub OAuth callback is handled separately by `GET /auth/github/callback` (outside the `/api` prefix). Route definitions are maintained in `src/server/routes/` and registered through `src/server/routes.ts`.
+
+---
+
 ### Project file structure
 
 The following is a high-level map of the repository. It highlights the main application boundaries rather than listing every individual file.
