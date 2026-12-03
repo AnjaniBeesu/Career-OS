@@ -1,24 +1,8 @@
 import { FunctionDeclaration, Type } from '@google/genai';
-import { desc, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { db } from '../../db/index.ts';
-import {
-  careerPaths,
-  integrations,
-  jobApplications,
-  learningItems,
-  milestones,
-  profiles,
-  projects,
-  resumes,
-  savedOpportunities,
-  skills,
-  users,
-} from '../../db/schema.ts';
-import {
-  createNotification,
-  logActivity,
-  recalculateReadinessScore,
-} from '../readiness.ts';
+import { milestones, profiles, projects, skills } from '../../db/schema.ts';
+import { logActivity, recalculateReadinessScore } from '../readiness.ts';
 import { discoverLiveOpportunities, fetchExternalJobs } from '../integrations.ts';
 import { generateContentResilient } from '../geminiClient.ts';
 import { buildUserCareerContext, normalizeHorizon } from './context.ts';
