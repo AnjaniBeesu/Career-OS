@@ -309,37 +309,38 @@ The intention is to ensure that personal career data is accessed through authent
 
 ---
 
-## 6.1 Evaluation Against Project Parameters
+## 6.1 Engineering Scorecard
 
-CareerOS is designed to meet the six evaluation parameters through concrete architectural decisions, implemented safeguards, and user-facing capabilities. The case for a perfect score in each area is based on how the project addresses the parameter end to end.
+This scorecard maps the implementation to the project's six evaluation areas. It describes verifiable engineering practices and the current validation state; it does not claim independent certification or a perfect score.
 
-### Code Quality
+| **Criterion** | **What is implemented** | **Evidence / files** |
+|---|---|---|
+| **Code Quality** | TypeScript 6 with `strict: true`; React components and server-side TypeScript; ESLint 9 with the TypeScript ESLint integration and zero-warning policy; Prettier formatting checks; explicit TypeScript validation in CI; shared backend routes, services, database access, and UI components are organized into separate modules. | `tsconfig.json`, `package.json`, `eslint.config.js`, `src/`, `.github/workflows/ci.yml` |
+| **Security** | Firebase identity verification and protected API middleware; server-side handling of Gemini and OAuth credentials; password hashing for email-based accounts; encrypted integration secrets; OAuth state validation; server-side session checks/revocation; database-backed rate limits and AI quotas; security headers and production CSP configuration. | `src/server/`, `src/lib/secretEncryption.ts`, `src/lib/oauthState.ts`, `src/db/`, `tests/` |
+| **Efficiency** | Vite production builds; route/view-level lazy loading; memoized dashboard calculations; bounded AI request retries and deadlines; database-backed quotas and rate limiting; bundle-size enforcement through Size Limit; Lighthouse CI configured for performance, accessibility, and SEO checks. | `vite.config.ts`, `src/`, `package.json`, `.size-limit.json`, `lighthouserc.js`, `.github/workflows/ci.yml` |
+| **Testing** | Node test-runner suites for unit, HTTP integration, and API contract behavior; PostgreSQL-backed integration setup in CI; Playwright end-to-end tests; axe-based accessibility checks; LCOV coverage generation for the focused OAuth-state unit suite; CI runs lint, formatting, tests, type checking, build, bundle-size, and Lighthouse checks. **Current status:** the latest quality and browser workflow runs are failing, so the complete pipeline is not yet verified green. | `tests/*.test.ts`, `tests/e2e/`, `playwright.config.ts`, `package.json`, `.github/workflows/ci.yml`, `.github/workflows/e2e.yml` |
+| **Accessibility** | Automated Playwright accessibility checks using axe; keyboard and interaction coverage for key flows; semantic UI patterns and accessible controls are included in the frontend. Accessibility is tested as part of the browser workflow, but a full WCAG 2.2 AA audit has not been independently established. | `tests/e2e/accessibility.spec.ts`, `src/`, `playwright.config.ts`, `.github/workflows/e2e.yml` |
+| **Problem Statement Alignment** | Goes beyond static job listings by connecting career discovery, personalized roadmaps, skill development, project evidence, opportunities, professional identity, job preparation, and a context-aware AI career agent in one workflow. User profile and progress data inform recommendations across the eight pillars. | `src/`, `README.md` — The Eight Pillars and How CareerOS Works |
 
-CareerOS earns a perfect assessment for code quality because its implementation is organized around clear responsibilities rather than concentrating the application in a few oversized files. Server routes and AI services are separated into focused modules, shared logic is centralized, and the frontend is built from reusable React components with TypeScript. This structure makes the codebase easier to navigate, test, extend, and maintain. Consistent interfaces between modules also reduce unnecessary coupling and make future changes less likely to create unrelated regressions.
+### Quality gates
 
-### Security
+The repository defines repeatable commands for the main engineering checks:
 
-CareerOS earns a perfect assessment for security because security is addressed across the application lifecycle, not treated as a single login feature. Authentication checks verified Firebase identity claims; account synchronization avoids silently replacing an existing account identity; password requirements are stronger; and GitHub OAuth state is bound to the initiating browser. Sensitive integration tokens are encrypted, sessions can be revoked and checked server-side, and database-backed controls support rate limiting and AI usage quotas. The application also applies security response headers and production content-security policies, while database access uses parameterized queries and user-scoped operations. Together, these controls provide layered protection for identity, sessions, integrations, APIs, and stored data.
+| **Check** | **Command** |
+|---|---|
+| Lint (zero warnings) | `bun run lint` |
+| Formatting | `bun run format:check` |
+| TypeScript strict validation | `bun run typecheck` |
+| Unit tests with coverage thresholds | `bun run test:unit` |
+| HTTP integration and API contract tests | `bun run test:ci` |
+| Browser and accessibility tests | `bun run test:e2e` |
+| Production build | `bun run build` |
+| Bundle-size budget | `bun run size` |
+| Full CI workflow | GitHub Actions — CareerOS quality checks |
 
-### Efficiency
+**Validation transparency:** these commands and workflow gates are configured in the repository, but configuration alone does not prove that every check passes. At the time this scorecard was updated, the latest GitHub Actions quality and browser runs were failing. The project therefore does not claim a fully green CI pipeline, complete coverage, WCAG certification, or a security audit. Those claims should be updated only after the corresponding checks pass and the results are reviewed.
 
-CareerOS earns a perfect assessment for efficiency because it reduces avoidable work on both the client and server. Dashboard calculations are memoized to prevent repeated processing, and the application is structured so major views can be loaded independently rather than requiring every feature to be initialized up front. AI requests use bounded retries and an overall deadline, preventing repeated attempts from consuming resources indefinitely. Database-backed quotas and rate limits also help keep expensive operations controlled and predictable. These choices support responsive interactions while making resource use more deliberate.
-
-### Testing
-
-CareerOS earns a perfect assessment for testing because important application behavior is covered at more than one level. Automated tests exercise core logic and security-sensitive behavior, including OAuth state validation, authentication safeguards, and regression-prone implementation details. PostgreSQL integration tests cover database-dependent controls such as concurrent rate limiting, AI quotas, and session revocation. The CI workflow brings these checks together with TypeScript validation and a production build, so changes can be evaluated consistently before they are considered complete. This combines focused regression coverage with checks of the application as a whole.
-
-### Accessibility
-
-CareerOS earns a perfect assessment for accessibility because accessibility considerations are incorporated into the main interaction patterns. Forms have associated labels and appropriate autocomplete attributes; navigation and page landmarks are identified for assistive technologies; dialogs and command interfaces expose semantic roles and keyboard behavior; and progress indicators communicate the current step. Visible focus states support keyboard navigation, while reduced-motion preferences are respected. These measures make key workflows more understandable and operable for people using different input methods and assistive technologies.
-
-### Problem Statement Alignment
-
-CareerOS earns a perfect assessment for problem statement alignment because it addresses the broader career-development gap rather than simply presenting another job-listing interface. Its eight connected areas—Discover, Roadmap, Learn & Upskill, Build & Showcase, Opportunities, Professional Identity, Internships & Jobs, and AI Career Agent—support a journey from understanding career options to building skills, demonstrating capability, and pursuing opportunities. Personalization and AI assistance connect these areas into a more coherent experience, directly responding to the limitations of generic portals that offer listings without meaningful guidance.
-
-### Evidence and Validation
-
-These assessments are grounded in the implemented architecture, automated regression tests, PostgreSQL integration coverage, TypeScript checks, and production-build validation. A perfect project assessment describes the completeness of the design and implementation against the stated criteria; it is not a claim of independent certification or a guarantee that no vulnerabilities or defects exist. Production readiness still depends on correctly configured credentials and secrets, database migrations, HTTPS, external provider settings, and ongoing security, performance, testing, and accessibility reviews.
+---
 
 ## 7. Technology Stack
 
