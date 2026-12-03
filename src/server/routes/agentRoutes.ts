@@ -60,11 +60,16 @@ export function registerAgentRoutes(apiRouter: Router) {
   apiRouter.post('/agent/chat', requireAuth, aiUsageLimit(), async (req: AuthRequest, res) => {
     try {
       const userId = req.dbUser!.id;
-      const { conversationId, message, attachment } = req.body || {};
+      let { conversationId } = req.body || {};
+      const { message, attachment } = req.body || {};
       if (process.env.NODE_ENV !== 'production' && process.env.E2E_TEST_MODE === 'true') {
         if (!message || !String(message).trim()) return res.status(400).json({ error: 'Message is required.' });
+        if (!conversationId) {
+          const created = await db.insert(aiConversations).values({ userId, title: String(message).slice(0, 48) }).returning({ id: aiConversations.id });
+          conversationId = created[0].id;
+        }
         return res.json({
-          conversationId: Number(conversationId) || 0,
+          conversationId: Number(conversationId),
           message: { role: 'assistant', content: 'E2E mock response: your career plan is ready.' },
           actionsExecuted: [],
         });
