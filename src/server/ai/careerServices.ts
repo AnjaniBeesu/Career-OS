@@ -1,32 +1,11 @@
-import { FunctionDeclaration, Type } from '@google/genai';
-import { desc, eq } from 'drizzle-orm';
+import { Type } from '@google/genai';
+import { eq } from 'drizzle-orm';
 import { db } from '../../db/index.ts';
-import {
-  careerPaths,
-  integrations,
-  jobApplications,
-  learningItems,
-  milestones,
-  profiles,
-  projects,
-  resumes,
-  savedOpportunities,
-  skills,
-  users,
-} from '../../db/schema.ts';
-import {
-  createNotification,
-  logActivity,
-  recalculateReadinessScore,
-} from '../readiness.ts';
-import { discoverLiveOpportunities, fetchExternalJobs } from '../integrations.ts';
+import { careerPaths, milestones, profiles, resumes } from '../../db/schema.ts';
+import { createNotification, logActivity, recalculateReadinessScore } from '../readiness.ts';
+
 import { generateContentResilient } from '../geminiClient.ts';
-import {
-  buildUserCareerContext,
-  computePathMatchedKeywords,
-  extractProfileKeywords,
-  normalizeHorizon,
-} from './context.ts';
+import { buildUserCareerContext, computePathMatchedKeywords, extractProfileKeywords, normalizeHorizon } from './context.ts';
 
 export async function parseResumeFile(base64Data: string, mimeType: string) {
   const prompt = `Extract structured career onboarding details from this resume document. Return clean arrays for skills, projects, interests, and concise strings for education and career goals.`;
