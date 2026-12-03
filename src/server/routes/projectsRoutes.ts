@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import { and, desc, eq } from 'drizzle-orm';
 import { db } from '../../db/index.ts';
-import { milestones, projects, skills } from '../../db/schema.ts';
+import { projects, skills } from '../../db/schema.ts';
 
 
 import { AuthRequest, requireAuth } from '../../middleware/auth.ts';
@@ -23,7 +23,7 @@ export function registerProjectsRoutes(apiRouter: Router) {
         .where(eq(projects.userId, req.dbUser!.id))
         .orderBy(desc(projects.updatedAt));
       res.json(rows);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to load projects.' });
     }
   });
@@ -92,7 +92,7 @@ export function registerProjectsRoutes(apiRouter: Router) {
       await logActivity(userId, 'Created project in Build & Showcase', inserted[0].title, 'build');
       await recalculateReadinessScore(userId);
       res.status(201).json(inserted[0]);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to create project.' });
     }
   });
@@ -139,7 +139,7 @@ export function registerProjectsRoutes(apiRouter: Router) {
       }
       await recalculateReadinessScore(userId);
       res.json(updated[0]);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to update project.' });
     }
   });
@@ -151,7 +151,7 @@ export function registerProjectsRoutes(apiRouter: Router) {
         .where(and(eq(projects.id, Number(req.params.id)), eq(projects.userId, req.dbUser!.id)));
       await recalculateReadinessScore(req.dbUser!.id);
       res.json({ ok: true });
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to delete project.' });
     }
   });
