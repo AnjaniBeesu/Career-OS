@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { getSessionSecret } from '../middleware/auth.ts';
+import { getSessionSecret } from './sessionSecret.ts';
 
 const PREFIX = 'enc:v1:';
 const IV_LENGTH = 12;
