@@ -8,7 +8,7 @@ const document = JSON.parse(readFileSync(new URL('../docs/api/openapi.json', imp
 const ajv = new Ajv({ allErrors: true, strict: false });
 
 test('OpenAPI document declares versioned auth, roadmap and agent contracts', () => {
-  assert.match(document.openapi, /^3\\./);
+  assert.match(document.openapi, /^3\./);
   for (const path of ['/health', '/auth/register', '/auth/login', '/roadmap', '/roadmap/milestones', '/agent/chat']) {
     assert.ok(document.paths[path], `Missing documented endpoint: ${path}`);
   }
