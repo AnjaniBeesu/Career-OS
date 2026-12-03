@@ -1,4 +1,4 @@
-# CareerOS — Your Career, Connected.
+# CareerOS — From Career Confusion to Career Clarity .
 
 ![Codecov](https://codecov.io/gh/AnjaniBeesu/Career-OS/branch/main/graph/badge.svg)
 
