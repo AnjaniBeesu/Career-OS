@@ -9,7 +9,7 @@ import { getOrCreateUser, ensureProfileExists } from '../db/users.ts';
 
 const DEVELOPMENT_SECRET = crypto.randomBytes(32).toString('hex');
 
-function getSessionSecret(): string {
+export function getSessionSecret(): string {
   const configured = process.env.SESSION_SECRET;
   if (!configured) {
     if (process.env.NODE_ENV === 'production') {
