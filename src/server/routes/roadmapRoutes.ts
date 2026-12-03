@@ -23,7 +23,7 @@ export function registerRoadmapRoutes(apiRouter: Router) {
         .where(eq(milestones.userId, req.dbUser!.id))
         .orderBy(milestones.orderIndex, milestones.id);
       res.json(rows);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to load roadmap.' });
     }
   });
@@ -68,7 +68,7 @@ export function registerRoadmapRoutes(apiRouter: Router) {
       await logActivity(userId, 'Added roadmap milestone', inserted[0].title, 'roadmap');
       await recalculateReadinessScore(userId);
       res.status(201).json(inserted[0]);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to create milestone.' });
     }
   });
@@ -114,7 +114,7 @@ export function registerRoadmapRoutes(apiRouter: Router) {
       }
       await recalculateReadinessScore(userId);
       res.json(updated[0]);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to update milestone.' });
     }
   });
@@ -126,7 +126,7 @@ export function registerRoadmapRoutes(apiRouter: Router) {
         .where(and(eq(milestones.id, Number(req.params.id)), eq(milestones.userId, req.dbUser!.id)));
       await recalculateReadinessScore(req.dbUser!.id);
       res.json({ ok: true });
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to delete milestone.' });
     }
   });
