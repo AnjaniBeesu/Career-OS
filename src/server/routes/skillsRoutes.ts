@@ -19,7 +19,7 @@ export function registerSkillsRoutes(apiRouter: Router) {
     try {
       const rows = await db.select().from(skills).where(eq(skills.userId, req.dbUser!.id));
       res.json(rows);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to load skills.' });
     }
   });
@@ -52,7 +52,7 @@ export function registerSkillsRoutes(apiRouter: Router) {
       await logActivity(userId, `Added skill: ${inserted[0].name}`, `Status: ${inserted[0].status}`, 'learn');
       await recalculateReadinessScore(userId);
       res.status(201).json(inserted[0]);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to add skill.' });
     }
   });
@@ -76,7 +76,7 @@ export function registerSkillsRoutes(apiRouter: Router) {
       if (!updated.length) return res.status(404).json({ error: 'Skill not found.' });
       await recalculateReadinessScore(userId);
       res.json(updated[0]);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to update skill.' });
     }
   });
@@ -87,7 +87,7 @@ export function registerSkillsRoutes(apiRouter: Router) {
       await db.delete(skills).where(and(eq(skills.id, id), eq(skills.userId, req.dbUser!.id)));
       await recalculateReadinessScore(req.dbUser!.id);
       res.json({ ok: true });
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to delete skill.' });
     }
   });
