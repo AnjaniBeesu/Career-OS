@@ -261,7 +261,116 @@ The result is a connected career-development workflow rather than eight isolated
 
 ---
 
-## 5. AI Implementation and Application Logic
+## 5. System Architecture and Project Structure
+
+CareerOS uses a layered client-server architecture. The React application handles the user interface and client-side state, while the Express server exposes API routes and coordinates authentication, business logic, persistence, AI requests, and external integrations.
+
+### System architecture
+
+```text
+                         USER
+                           |
+                           v
+              REACT + TYPESCRIPT FRONTEND
+                 (Vite application)
+                           |
+              Firebase sign-in / session
+                           |
+                 Authenticated API calls
+                           |
+                           v
+                 NODE.JS + EXPRESS API
+                           |
+        +------------------+-------------------+
+        |                  |                   |
+        v                  v                   v
+  AUTH & MIDDLEWARE   APPLICATION SERVICES   INTEGRATIONS
+  Token validation    Career workflows       GitHub OAuth
+  Route protection    Readiness logic        External APIs
+  Session checks      AI orchestration       Opportunity data
+        |                  |
+        |             Gemini services
+        |                  |
+        +------------------+-------------------+
+                           |
+                           v
+                   DRIZZLE ORM
+                           |
+                           v
+                      POSTGRESQL
+             Users, profiles and career data
+
+                           |
+                           v
+                 PERSONALIZED WORKSPACE
+          Discover | Roadmap | Learn | Build
+        Opportunities | Identity | Jobs | AI Agent
+```
+
+**Request flow:** The frontend sends requests to the Express API. Authentication middleware validates the request before protected route handlers invoke application services. Services coordinate database operations through Drizzle ORM and call server-side Gemini or external integration modules when required. Results are returned to the frontend and reflected in the user's workspace.
+
+**Data and credential boundary:** PostgreSQL stores persistent application data. Gemini credentials and OAuth client secrets are used by server-side code and should be supplied through environment variables rather than exposed in the browser.
+
+### Project file structure
+
+The following is a high-level map of the repository. It highlights the main application boundaries rather than listing every individual file.
+
+```text
+Career-OS/
+├── .github/
+│   └── workflows/          # Manually triggered CI and browser workflows
+├── docs/                   # Project documentation and API specifications
+├── scripts/                # Development and maintenance scripts
+├── src/
+│   ├── components/
+│   │   ├── modules/        # Eight CareerOS workspace modules
+│   │   ├── AuthScreen.tsx
+│   │   ├── OnboardingWizard.tsx
+│   │   └── WorkspaceShell.tsx
+│   ├── context/            # Authentication, theme and toast state
+│   ├── db/                 # Drizzle schema, database access and config
+│   ├── lib/                # Firebase clients, OAuth state and encryption
+│   ├── middleware/         # Authentication and request middleware
+│   ├── server/
+│   │   ├── ai/             # Gemini agent, context and career services
+│   │   ├── routes/         # Feature-specific API route handlers
+│   │   ├── ai.ts
+│   │   ├── authEmail.ts
+│   │   ├── integrations.ts
+│   │   ├── readiness.ts
+│   │   └── securityStore.ts
+│   ├── types/              # Shared TypeScript domain types
+│   ├── App.tsx             # Main application composition
+│   └── main.tsx            # Frontend entry point
+├── tests/
+│   ├── e2e/                # Playwright browser journeys
+│   └── *.test.ts           # Unit, integration and contract tests
+├── .env.example            # Environment variable template
+├── package.json            # Scripts and dependencies
+├── server.ts               # Express server entry point
+├── vite.config.ts          # Vite configuration
+├── tsconfig.json           # TypeScript configuration
+└── README.md
+```
+
+**Directory responsibilities**
+
+| Path | Responsibility |
+|---|---|
+| `src/components/` | Reusable UI, onboarding, workspace shell and feature views. |
+| `src/context/` | Shared client-side authentication, theme and notification state. |
+| `src/db/` | PostgreSQL connection, Drizzle schema and database configuration. |
+| `src/lib/` | Shared infrastructure utilities, Firebase setup, OAuth state and secret encryption. |
+| `src/middleware/` | Request authentication and access-control middleware. |
+| `src/server/ai/` | Gemini client-facing workflows, career services and agent context. |
+| `src/server/routes/` | API endpoints grouped by application feature. |
+| `src/types/` | Shared application and domain-level TypeScript types. |
+| `tests/` | Unit, integration, API contract, security, accessibility and browser tests. |
+| `.github/workflows/` | GitHub Actions workflow definitions. |
+
+---
+
+## 6. AI Implementation and Application Logic
 
 CareerOS uses Google's Gemini models through the `@google/genai` SDK.
 
@@ -291,7 +400,7 @@ This separation helps keep sensitive credentials on the server and makes individ
 
 ---
 
-## 6. Security and Data Management
+## 7. Security and Data Management
 
 Career information can include personal and professional details, so access control and data handling are important parts of the application.
 
@@ -309,7 +418,7 @@ The intention is to ensure that personal career data is accessed through authent
 
 ---
 
-## 6.1 Engineering Scorecard
+## 7.1 Engineering Scorecard
 
 This scorecard maps the implementation to the project's six evaluation areas. It describes verifiable engineering practices and the current validation state; it does not claim independent certification or a perfect score.
 
@@ -340,7 +449,7 @@ The repository defines repeatable commands for the main engineering checks:
 
 ---
 
-## 7. Technology Stack
+## 8. Technology Stack
 
 | Layer | Technologies |
 |---|---|
@@ -357,43 +466,6 @@ The repository defines repeatable commands for the main engineering checks:
 | Authentication | Firebase Authentication, Firebase Admin, backend session authentication |
 | AI | Google Gemini, `@google/genai` |
 | Integrations | GitHub OAuth and external opportunity/job/learning sources |
-
----
-
-## 8. Application Architecture
-
-```text
-                    USER
-                     |
-                     v
-             CAREEROS FRONTEND
-              React + TypeScript
-                     |
-             Authentication Layer
-                     |
-                     v
-              EXPRESS BACKEND
-                     |
-        +------------+-------------+
-        |            |             |
-        v            v             v
-   Gemini AI     PostgreSQL     External APIs
-   Services      + Drizzle      & Integrations
-        |            |             |
-        +------------+-------------+
-                     |
-                     v
-             PERSONALIZED CAREER
-                  WORKSPACE
-                     |
-        +------------+-------------+
-        |            |             |
-     Discover     Roadmap       Learn
-        |            |             |
-      Build     Opportunities   Identity
-        |            |             |
-      Jobs       AI Agent       Progress
-```
 
 ---
 
