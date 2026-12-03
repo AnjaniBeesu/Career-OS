@@ -40,11 +40,9 @@ test('each encryption uses a fresh nonce', () => {
 test('tampered ciphertext and authentication tags are rejected', () => {
   withSessionSecret(() => {
     const encrypted = encryptSecret('sensitive-token');
-    const [prefix, iv, tag, ciphertext] = encrypted.split(':')[0] === 'enc'
-      ? ['enc:v1:', ...encrypted.slice('enc:v1:'.length).split('.')]
-      : ['', '', '', ''];
+    const [iv, tag, ciphertext] = encrypted.slice('enc:v1:'.length).split('.');
+    const prefix = 'enc:v1:';
 
-    assert.ok(prefix);
     assert.ok(iv && tag && ciphertext);
     const replacement = ciphertext.slice(0, -1) + (ciphertext.endsWith('A') ? 'B' : 'A');
     assert.throws(() => decryptSecret(`${prefix}${iv}.${tag}.${replacement}`));
