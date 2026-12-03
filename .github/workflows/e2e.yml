@@ -70,6 +70,8 @@ jobs:
           done
           cat /tmp/careeros-server.log
           exit 1
+      - name: Run unit and security regression tests
+        run: bun run test
       - name: Run HTTP API integration tests
         run: bun run test:integration
       - name: Run browser and accessibility tests
