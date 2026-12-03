@@ -1,13 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Bookmark,
-  Calendar,
-  ExternalLink,
-  Loader2,
-  Search,
-  Trash2,
-  Trophy,
-} from 'lucide-react';
+import { Bookmark, Calendar, ExternalLink, Search, Trash2, Trophy } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.tsx';
 import { useToast } from '../../context/ToastContext.tsx';
 import type { SavedOpportunityItem } from '../../types/careeros.ts';
