@@ -74,9 +74,8 @@ const SESSION_MAX_AGE_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
 export function setSessionCookie(res: Response, token: string): void {
   res.cookie(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
-    secure: true,
-    sameSite: 'none',
-    partitioned: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
     path: '/',
     maxAge: SESSION_MAX_AGE_MS,
   } as any);
