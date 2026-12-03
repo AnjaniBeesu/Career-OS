@@ -38,7 +38,7 @@ export function registerOpportunitiesRoutes(apiRouter: Router) {
         .where(eq(savedOpportunities.userId, req.dbUser!.id))
         .orderBy(desc(savedOpportunities.createdAt));
       res.json(rows);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to load saved opportunities.' });
     }
   });
@@ -74,7 +74,7 @@ export function registerOpportunitiesRoutes(apiRouter: Router) {
   
       await logActivity(userId, 'Bookmarked opportunity', inserted[0].title, 'opportunities');
       res.status(201).json(inserted[0]);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to bookmark opportunity.' });
     }
   });
@@ -95,7 +95,7 @@ export function registerOpportunitiesRoutes(apiRouter: Router) {
         .returning();
       if (!updated.length) return res.status(404).json({ error: 'Opportunity not found.' });
       res.json(updated[0]);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to update opportunity.' });
     }
   });
@@ -106,7 +106,7 @@ export function registerOpportunitiesRoutes(apiRouter: Router) {
         .delete(savedOpportunities)
         .where(and(eq(savedOpportunities.id, Number(req.params.id)), eq(savedOpportunities.userId, req.dbUser!.id)));
       res.json({ ok: true });
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to remove saved opportunity.' });
     }
   });
