@@ -24,7 +24,7 @@ export function registerDiscoverRoutes(apiRouter: Router) {
         .orderBy(desc(careerPaths.matchScore));
       const enriched = await enrichCareerPathsWithKeywords(req.dbUser!.id, rows);
       res.json(enriched);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to load career discoveries.' });
     }
   });
@@ -62,7 +62,7 @@ export function registerDiscoverRoutes(apiRouter: Router) {
       await logActivity(userId, 'Set primary career path', updated[0].title, 'discover');
       const [enriched] = await enrichCareerPathsWithKeywords(userId, updated);
       res.json(enriched);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to set primary career path.' });
     }
   });
@@ -85,7 +85,7 @@ export function registerDiscoverRoutes(apiRouter: Router) {
         .returning();
       const [enriched] = await enrichCareerPathsWithKeywords(userId, updated);
       res.json(enriched);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to toggle comparison.' });
     }
   });
@@ -96,7 +96,7 @@ export function registerDiscoverRoutes(apiRouter: Router) {
         .delete(careerPaths)
         .where(and(eq(careerPaths.id, Number(req.params.id)), eq(careerPaths.userId, req.dbUser!.id)));
       res.json({ ok: true });
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to delete career path.' });
     }
   });
