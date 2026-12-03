@@ -36,6 +36,33 @@ test('critical user journey: register, verify, login, roadmap, chat and logout',
   await page.getByLabel(/email address/i).fill(email);
   await page.getByLabel(/^password$/i).fill(password);
   await page.locator('form').getByRole('button', { name: /sign in/i }).click();
+  // Complete onboarding through the real persistence route. In E2E mode the expensive
+  // external AI blueprint call is stubbed server-side, while profile/skill writes remain real.
+  const onboarding = await page.evaluate(async () => {
+    const response = await fetch('/api/onboarding/complete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'CareerOS' },
+      body: JSON.stringify({
+        name: 'CareerOS E2E',
+        university: 'E2E University',
+        degree: 'B.Tech',
+        academicYear: '2nd Year',
+        branch: 'Computer Science',
+        experienceLevel: 'Intermediate Student',
+        technicalSkills: ['TypeScript', 'React'],
+        nonTechnicalSkills: ['Problem Solving'],
+        interests: ['Full-Stack Engineering'],
+        careerPreferences: { workStyle: 'Remote or Hybrid' },
+        preferredIndustries: ['Technology'],
+        preferredLocations: ['Remote'],
+        targetRole: 'Frontend Engineer',
+        careerGoals: 'Build production-ready applications',
+      }),
+    });
+    return { status: response.status, body: await response.json() };
+  });
+  expect(onboarding.status).toBe(200);
+  await page.reload();
   await expect(page.getByRole('navigation', { name: /primary navigation/i })).toBeVisible({ timeout: 20_000 });
 
   const roadmap = await page.evaluate(async () => {
