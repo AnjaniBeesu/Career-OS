@@ -2,22 +2,30 @@
 
 ## Commands
 
-- `bun run test`: existing Node/Bun unit suite.
-- `bun run test:unit`: unit suite with V8 coverage gates (80% lines, 75% branches, 75% functions) over `src/lib`.
-- `bun run test:integration`: fetch-based tests against a running CareerOS HTTP server.
-- `bun run test:contract`: validate the committed OpenAPI 3.1 contract document.
-- `bun run test:e2e`: Playwright browser tests, including axe accessibility checks.
-- `bun run test:coverage`: local LCOV coverage report for Codecov.
+- `bun run test`: run all top-level Node test files. HTTP and API contract tests expect a running CareerOS server; PostgreSQL integration tests run when `RUN_DB_INTEGRATION=true`.
+- `bun run test:unit`: run the OAuth state unit suite with enforced V8 coverage thresholds: 80% lines, 75% branches, and 75% functions. The enforced coverage scope is only `src/lib/oauthState.ts`.
+- `bun run test:ci`: run the coverage-gated OAuth state suite and the remaining unit, HTTP integration, API contract, and security regression tests. Each test file is selected once in this command.
+- `bun run test:integration`: run HTTP integration tests against a running CareerOS server.
+- `bun run test:contract`: validate the committed OpenAPI 3.1 contract and its live health response.
+- `bun run test:e2e`: run Playwright browser tests, including axe accessibility checks.
+- `bun run test:coverage`: generate a broader local LCOV report for files under `src/lib`, excluding Firebase's browser SDK bootstrap. This report does not enforce the focused `test:unit` thresholds.
 
 ## Local execution
 
-Start PostgreSQL using the existing database setup, then start the app with `bun run dev`. Run the HTTP suite with `API_BASE_URL=http://127.0.0.1:3000 bun run test:integration`. Install Chromium with `bunx playwright install chromium` before running Playwright.
-
-The CI browser workflow starts the real Express/Vite server and checks the health route plus browser rendering and axe findings. The authenticated full journey is opt-in: set `E2E_TEST_EMAIL` and `E2E_TEST_PASSWORD` to a dedicated, pre-verified test account and provide a working AI provider. Never use a personal account or production credentials.
+Start PostgreSQL using the existing database setup, then start the app with `bun run dev`. Run the HTTP suite with `TEST_BASE_URL=http://127.0.0.1:3000 bun run test:integration`. Install Chromium with `bunx playwright install chromium` before running Playwright. To run the PostgreSQL-backed security-store tests, configure the database and set `RUN_DB_INTEGRATION=true`.
 
 ## Coverage policy
 
-Coverage thresholds are initially scoped to `src/lib`, excluding Firebase's browser SDK bootstrap. Expand the include set as deterministic tests are added. This avoids presenting a misleading whole-repository percentage while existing route, database, and UI modules remain uninstrumented.
+Coverage thresholds are currently enforced only for `src/lib/oauthState.ts`. The separate `test:coverage` command can produce a broader report for `src/lib`, excluding `src/lib/firebase.ts`, but it does not impose repository-wide thresholds. Expand enforced coverage gradually as deterministic tests are added for encryption, authentication, security middleware, and critical server logic. Do not describe the focused OAuth-state threshold as whole-library or whole-repository coverage.
+
+## Workflow responsibilities
+
+Both GitHub Actions workflows are manually triggered with `workflow_dispatch`:
+
+- **CareerOS quality checks** runs lint, formatting, the non-browser test suite, TypeScript validation, production build, bundle-size checks, and Lighthouse CI.
+- **CareerOS browser tests** provisions the test database and application server, then runs the Playwright browser and accessibility suites.
+
+The workflows intentionally have separate responsibilities. The quality workflow does not run Playwright, and the browser workflow does not rerun unit or HTTP integration tests.
 
 ## API contract
 
