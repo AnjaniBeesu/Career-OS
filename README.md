@@ -60,146 +60,33 @@ CareerOS is designed to connect these stages into a single workflow.
 
 ## 3. The Eight Pillars of CareerOS
 
+CareerOS connects eight essential stages of career development:
+
 ### 01 — Discover
-**Where should I start?**
-
-Career discovery helps users explore potential career directions based on their background, interests, skills, and professional goals.
-
-Users can:
-- Generate AI-assisted career path recommendations.
-- Explore different career domains and roles.
-- Understand why a particular career may suit their profile.
-- Compare relevant requirements and skill expectations.
-- Identify the skills and learning requirements associated with each path.
-
-The purpose is to replace random career exploration with more informed decision-making.
+Explore AI-recommended career paths based on your interests, skills, and goals.
 
 ### 02 — Roadmap
-**What's next?**
-
-A career goal becomes useful only when it can be translated into achievable steps.
-
-The Roadmap module turns career direction into a structured plan.
-
-Users can:
-- View career milestones and their priorities.
-- Organize goals into weekly, monthly, short-term, and long-term horizons.
-- Track estimated effort and completion.
-- Add personal milestones.
-- Recalibrate their roadmap as their goals or progress change.
-- Generate a daily action plan based on available time.
-
-Instead of asking users to figure everything out at once, this module helps break a long-term goal into manageable actions.
+Turn career goals into prioritized milestones and actionable daily plans.
 
 ### 03 — Learn & Upskill
-**What should I learn?**
-
-Learning recommendations are connected to the user's career direction and existing skills.
-
-The module helps users:
-- Track their current skills.
-- Identify areas that need improvement.
-- Explore learning resources across different platforms.
-- Search and filter resources.
-- Save learning activities to their personal workspace.
-- Track progress and learning consistency.
-
-The objective is to make learning intentional: focus on skills that contribute to the user's chosen direction rather than collecting courses without a clear purpose.
+Identify skill gaps, discover relevant learning resources, and track progress.
 
 ### 04 — Build & Showcase
-**What can I create?**
-
-Knowledge becomes more valuable when users can demonstrate how they apply it.
-
-Build & Showcase focuses on turning skills into tangible proof of work.
-
-Users can:
-- Create and manage project records.
-- Document project descriptions and technology stacks.
-- Attach repository and live-demo links.
-- Connect their GitHub profile to import repository information.
-- Generate AI-assisted project suggestions.
-- Receive feedback and improvement guidance for projects.
-- Maintain a collection of work that can be presented professionally.
-
-The idea is to move beyond simply claiming a skill and provide evidence of its practical application.
+Create projects, connect GitHub repositories, and build a portfolio of practical work.
 
 ### 05 — Opportunities
-**Where can I participate?**
-
-Career development is not limited to internships and full-time jobs.
-
-This module helps users explore opportunities that can improve their experience, exposure, and professional network.
-
-Opportunity categories include:
-- Hackathons
-- Open-source programs
-- Coding competitions
-- Fellowships
-- Scholarships
-- Research opportunities
-- Technical events
-
-Users can search, filter, discover, and bookmark opportunities for later.
-
-The platform also integrates external opportunity sources where supported, helping users discover opportunities beyond a static list.
+Discover and bookmark hackathons, open-source programs, fellowships, scholarships, and other opportunities.
 
 ### 06 — Professional Identity
-**How do I present myself?**
-
-A strong professional identity communicates what a person knows, what they have built, and what they can contribute.
-
-This module brings important professional presentation tools together.
-
-Users can:
-- Maintain their professional profile.
-- Create and manage resume information.
-- Analyze resumes using AI.
-- Review resume alignment with a job description.
-- Improve their LinkedIn profile content.
-- Manage professional links and integrations.
-- Access their public portfolio.
-
-The goal is to help users present their actual experience clearly and consistently.
+Build your professional profile, manage and analyze resumes, optimize LinkedIn content, and showcase your work.
 
 ### 07 — Internships & Jobs
-**How do I get selected?**
+Explore job listings, assess role fit, track applications, and prepare for interviews.
 
-Finding an opportunity is only the beginning. Users also need to understand whether they are a suitable match and prepare effectively.
+### 08 — AI Career Agent
+Get career guidance grounded in your profile, goals, and progress across CareerOS.
 
-This module combines job discovery with application preparation and tracking.
-
-Users can:
-- Explore external job listings.
-- Search using roles and job-related filters.
-- Review available job sources.
-- Analyze how well their profile matches a job description.
-- Identify missing skills and improvement areas.
-- Generate tailored preparation guidance.
-- Track applications across stages such as Saved, Preparing, Applied, Assessment, Interview, Selected, and Rejected.
-- Practice technical and behavioral interview questions.
-
-The focus is not simply on applying to more jobs, but on making applications more informed and preparation more targeted.
-
-### 08 — Your AI Career Agent
-**Make everything connected.**
-
-The AI Career Agent acts as a conversational layer across the CareerOS ecosystem.
-
-Rather than functioning as a generic chatbot, it is designed to work with the user's career context.
-
-Users can:
-- Ask questions about their career direction.
-- Request guidance based on their current progress.
-- Identify skill gaps and priorities.
-- Get help planning their next steps.
-- Discuss projects and professional development.
-- Prepare for interviews.
-- Request assistance with career-related actions.
-
-The agent can work with information from the user's CareerOS workspace, making conversations more relevant to their ongoing journey.
-
-**The objective is to connect the eight pillars through one context-aware assistant.**
+**Together, these pillars turn disconnected career tasks into one personalized, actionable journey.**
 
 ---
 
