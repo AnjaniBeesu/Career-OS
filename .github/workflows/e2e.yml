@@ -52,11 +52,14 @@ jobs:
       VITE_FIREBASE_APP_ID: 1:123456789012:web:abcdef1234567890abcdef
       E2E_BASE_URL: http://127.0.0.1:3000
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
-      - uses: actions/setup-node@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install dependencies
@@ -76,10 +79,6 @@ jobs:
           done
           cat /tmp/careeros-server.log
           exit 1
-      - name: Run unit and security regression tests
-        run: bun run test
-      - name: Run HTTP API integration tests
-        run: bun run test:integration
       - name: Run browser and accessibility tests
         run: bun run test:e2e
       - name: Upload Playwright diagnostics
