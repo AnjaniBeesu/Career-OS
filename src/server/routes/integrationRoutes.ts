@@ -1,66 +1,16 @@
 import crypto from 'crypto';
 import { Router } from 'express';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { db } from '../../db/index.ts';
-import {
-  activities,
-  aiConversations,
-  aiMessages,
-  careerPaths,
-  integrations,
-  jobApplications,
-  learningItems,
-  milestones,
-  notifications,
-  profiles,
-  projects,
-  resumes,
-  savedOpportunities,
-  skills,
-  users,
-} from '../../db/schema.ts';
-import { ensureProfileExists } from '../../db/users.ts';
+import { integrations, projects, skills } from '../../db/schema.ts';
+
 import { createGitHubOAuthState } from '../../lib/oauthState.ts';
 import { decryptSecret, encryptSecret } from '../../lib/secretEncryption.ts';
-import {
-  AuthRequest,
-  clearSessionCookie,
-  hashPassword,
-  requireAuth,
-  setSessionCookie,
-  signSessionToken,
-  verifyPassword,
-} from '../../middleware/auth.ts';
-import {
-  adviseProject,
-  analyzeJobMatchWithAI,
-  analyzeResumeWithAI,
-  enrichCareerPathsWithKeywords,
-  generateCareerDiscoveries,
-  generateDailyPlan,
-  generateInterviewPrepSession,
-  generateOnboardingCareerPlan,
-  normalizeHorizon,
-  optimizeLinkedInProfile,
-  parseResumeFile,
-  recalibrateRoadmap,
-  runCareerAgentChat,
-} from '../ai.ts';
-import {
-  discoverLiveOpportunities,
-  fetchExternalJobs,
-  fetchGitHubRepos,
-  fetchMicrosoftLearnResources,
-  getJobEcosystemLaunchers,
-  getOpportunityEcosystemLaunchers,
-  getVerifiedLearningCatalog,
-} from '../integrations.ts';
-import {
-  createNotification,
-  logActivity,
-  recalculateReadinessScore,
-} from '../readiness.ts';
-import { authRateLimit, formatAiRouteError } from './routeUtils.ts';
+import { AuthRequest, requireAuth } from '../../middleware/auth.ts';
+
+import { fetchGitHubRepos } from '../integrations.ts';
+import { logActivity, recalculateReadinessScore } from '../readiness.ts';
+
 
 export function registerIntegrationRoutes(apiRouter: Router) {
   // ========================
@@ -86,7 +36,7 @@ export function registerIntegrationRoutes(apiRouter: Router) {
           metadata: r.metadata,
         })),
       });
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to load integrations.' });
     }
   });
@@ -233,7 +183,7 @@ export function registerIntegrationRoutes(apiRouter: Router) {
         });
       }
       res.json({ ok: true });
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to connect profile integration.' });
     }
   });
@@ -244,7 +194,7 @@ export function registerIntegrationRoutes(apiRouter: Router) {
         .delete(integrations)
         .where(and(eq(integrations.userId, req.dbUser!.id), eq(integrations.provider, String(req.params.provider))));
       res.json({ ok: true });
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to disconnect integration.' });
     }
   });
