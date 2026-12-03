@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import { and, desc, eq } from 'drizzle-orm';
 import { db } from '../../db/index.ts';
-import { projects, resumes, skills } from '../../db/schema.ts';
+import { resumes } from '../../db/schema.ts';
 
 
 import { AuthRequest, requireAuth } from '../../middleware/auth.ts';
@@ -23,7 +23,7 @@ export function registerIdentityRoutes(apiRouter: Router) {
         .where(eq(resumes.userId, req.dbUser!.id))
         .orderBy(desc(resumes.updatedAt));
       res.json(rows);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to load resumes.' });
     }
   });
@@ -49,7 +49,7 @@ export function registerIdentityRoutes(apiRouter: Router) {
   
       await recalculateReadinessScore(userId);
       res.status(201).json(inserted[0]);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to create resume.' });
     }
   });
@@ -76,7 +76,7 @@ export function registerIdentityRoutes(apiRouter: Router) {
   
       if (!updated.length) return res.status(404).json({ error: 'Resume not found.' });
       res.json(updated[0]);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to update resume.' });
     }
   });
@@ -124,7 +124,7 @@ export function registerIdentityRoutes(apiRouter: Router) {
         .delete(resumes)
         .where(and(eq(resumes.id, Number(req.params.id)), eq(resumes.userId, req.dbUser!.id)));
       res.json({ ok: true });
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to delete resume.' });
     }
   });
