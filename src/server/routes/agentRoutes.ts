@@ -1,65 +1,15 @@
-import crypto from 'crypto';
+
 import { Router } from 'express';
 import { and, desc, eq } from 'drizzle-orm';
 import { db } from '../../db/index.ts';
-import {
-  activities,
-  aiConversations,
-  aiMessages,
-  careerPaths,
-  integrations,
-  jobApplications,
-  learningItems,
-  milestones,
-  notifications,
-  profiles,
-  projects,
-  resumes,
-  savedOpportunities,
-  skills,
-  users,
-} from '../../db/schema.ts';
-import { ensureProfileExists } from '../../db/users.ts';
-import { createGitHubOAuthState } from '../../lib/oauthState.ts';
-import {
-  AuthRequest,
-  clearSessionCookie,
-  hashPassword,
-  requireAuth,
-  setSessionCookie,
-  signSessionToken,
-  verifyPassword,
-} from '../../middleware/auth.ts';
-import {
-  adviseProject,
-  analyzeJobMatchWithAI,
-  analyzeResumeWithAI,
-  enrichCareerPathsWithKeywords,
-  generateCareerDiscoveries,
-  generateDailyPlan,
-  generateInterviewPrepSession,
-  generateOnboardingCareerPlan,
-  normalizeHorizon,
-  optimizeLinkedInProfile,
-  parseResumeFile,
-  recalibrateRoadmap,
-  runCareerAgentChat,
-} from '../ai.ts';
-import {
-  discoverLiveOpportunities,
-  fetchExternalJobs,
-  fetchGitHubRepos,
-  fetchMicrosoftLearnResources,
-  getJobEcosystemLaunchers,
-  getOpportunityEcosystemLaunchers,
-  getVerifiedLearningCatalog,
-} from '../integrations.ts';
-import {
-  createNotification,
-  logActivity,
-  recalculateReadinessScore,
-} from '../readiness.ts';
-import { aiUsageLimit, authRateLimit, formatAiRouteError } from './routeUtils.ts';
+import { aiConversations, aiMessages } from '../../db/schema.ts';
+
+
+import { AuthRequest, requireAuth } from '../../middleware/auth.ts';
+import { runCareerAgentChat } from '../ai.ts';
+
+
+import { aiUsageLimit, formatAiRouteError } from './routeUtils.ts';
 
 export function registerAgentRoutes(apiRouter: Router) {
   // ========================
@@ -73,7 +23,7 @@ export function registerAgentRoutes(apiRouter: Router) {
         .where(eq(aiConversations.userId, req.dbUser!.id))
         .orderBy(desc(aiConversations.updatedAt));
       res.json(rows);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to load conversations.' });
     }
   });
@@ -88,7 +38,7 @@ export function registerAgentRoutes(apiRouter: Router) {
         })
         .returning();
       res.status(201).json(inserted[0]);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to create conversation.' });
     }
   });
@@ -102,7 +52,7 @@ export function registerAgentRoutes(apiRouter: Router) {
         .where(and(eq(aiMessages.conversationId, convId), eq(aiMessages.userId, req.dbUser!.id)))
         .orderBy(aiMessages.createdAt);
       res.json(rows);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: 'Failed to load messages.' });
     }
   });
@@ -110,7 +60,7 @@ export function registerAgentRoutes(apiRouter: Router) {
   apiRouter.post('/agent/chat', requireAuth, aiUsageLimit(), async (req: AuthRequest, res) => {
     try {
       const userId = req.dbUser!.id;
-      let { conversationId, message, attachment } = req.body || {};
+      const { conversationId, message, attachment } = req.body || {};
       if (process.env.NODE_ENV !== 'production' && process.env.E2E_TEST_MODE === 'true') {
         if (!message || !String(message).trim()) return res.status(400).json({ error: 'Message is required.' });
         return res.json({
