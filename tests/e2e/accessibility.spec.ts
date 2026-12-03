@@ -7,7 +7,20 @@ async function openCareerOS(page: Page): Promise<void> {
 
   page.on('pageerror', (error) => browserErrors.push(error.stack || error.message));
   page.on('console', (message) => {
-    if (message.type() === 'error') browserErrors.push(message.text());
+    // Chromium logs expected HTTP error responses as console errors. Those are
+    // checked below with URL/status context so the anonymous session probe
+    // (GET /api/auth/me -> 401) is not mistaken for a client-side runtime error.
+    if (message.type() === 'error' && !message.text().startsWith('Failed to load resource:')) {
+      browserErrors.push(message.text());
+    }
+  });
+  page.on('response', (response) => {
+    if (response.ok()) return;
+    const url = new URL(response.url());
+    const expectedAnonymousSessionProbe = response.status() === 401 && url.pathname === '/api/auth/me';
+    if (!expectedAnonymousSessionProbe) {
+      browserErrors.push('HTTP ' + response.status() + ' from ' + url.pathname);
+    }
   });
   page.on('requestfailed', (request) => {
     failedRequests.push(`${request.method()} ${request.url()}: ${request.failure()?.errorText || 'request failed'}`);
