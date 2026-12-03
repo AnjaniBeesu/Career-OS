@@ -6,22 +6,7 @@ import { adminAuth } from '../lib/firebase-admin.ts';
 import { db } from '../db/index.ts';
 import { users } from '../db/schema.ts';
 import { getOrCreateUser, ensureProfileExists } from '../db/users.ts';
-
-const DEVELOPMENT_SECRET = crypto.randomBytes(32).toString('hex');
-
-export function getSessionSecret(): string {
-  const configured = process.env.SESSION_SECRET;
-  if (!configured) {
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error('SESSION_SECRET must be configured in production.');
-    }
-    return DEVELOPMENT_SECRET;
-  }
-  if (configured.length < 32 || configured.includes('REPLACE_WITH')) {
-    throw new Error('SESSION_SECRET must contain at least 32 characters.');
-  }
-  return configured;
-}
+import { getSessionSecret } from '../lib/sessionSecret.ts';
 
 export async function signSessionToken(payload: { uid: string; email: string }): Promise<string> {
   const exp = Date.now() + 1000 * 60 * 60 * 24 * 7;
