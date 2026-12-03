@@ -211,6 +211,12 @@ export function registerDashboardRoutes(apiRouter: Router) {
         }
       }
   
+      // Keep browser tests deterministic: persist onboarding data, but do not call the external
+      // generative model from the isolated E2E environment.
+      if (process.env.NODE_ENV !== 'production' && process.env.E2E_TEST_MODE === 'true') {
+        return res.json({ ok: true, plan: { mocked: true } });
+      }
+
       // Generate AI Career Blueprint (Career Paths + Dynamic Roadmap + Profile Summary)
       const plan = await generateOnboardingCareerPlan(userId);
       res.json({ ok: true, plan });
