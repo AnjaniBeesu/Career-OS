@@ -338,8 +338,6 @@ The repository defines repeatable commands for the main engineering checks:
 | Bundle-size budget | `bun run size` |
 | Full CI workflow | GitHub Actions — CareerOS quality checks |
 
-**Validation transparency:** these commands and workflow gates are configured in the repository, but configuration alone does not prove that every check passes. At the time this scorecard was updated, the latest GitHub Actions quality and browser runs were failing. The project therefore does not claim a fully green CI pipeline, complete coverage, WCAG certification, or a security audit. Those claims should be updated only after the corresponding checks pass and the results are reviewed.
-
 ---
 
 ## 7. Technology Stack
