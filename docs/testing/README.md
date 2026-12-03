@@ -7,7 +7,7 @@
 - `bun run test:ci`: run the coverage-gated OAuth state suite and the remaining unit, HTTP integration, API contract, and security regression tests. Each test file is selected once in this command.
 - `bun run test:integration`: run HTTP integration tests against a running CareerOS server.
 - `bun run test:contract`: validate the committed OpenAPI 3.1 contract and its live health response.
-- `bun run test:e2e`: run Playwright browser tests, including axe accessibility checks.
+- `bun run test:e2e`: run Playwright browser tests, including axe accessibility checks and an authenticated cross-module workflow covering Discover reads, Roadmap milestones, skill tracking, learning items, projects, saved opportunities, resumes, job applications, and AI-agent conversations.
 - `bun run test:coverage`: generate a broader local LCOV report for files under `src/lib`, excluding Firebase's browser SDK bootstrap. This report does not enforce the focused `test:unit` thresholds.
 
 ## Local execution
@@ -26,6 +26,10 @@ Both GitHub Actions workflows are manually triggered with `workflow_dispatch`:
 - **CareerOS browser tests** provisions the test database and application server, then runs the Playwright browser and accessibility suites.
 
 The workflows intentionally have separate responsibilities. The quality workflow does not run Playwright, and the browser workflow does not rerun unit or HTTP integration tests.
+
+## Feature workflow coverage
+
+`tests/e2e/career-journey.spec.ts` exercises authenticated persistence workflows through the real HTTP API after registering and verifying a test account. It checks representative create/update/delete operations for roadmap milestones, skills, learning items, projects, saved opportunities, resumes, and job applications, plus Discover retrieval and AI-agent conversation creation/retrieval. This is workflow-level regression coverage for the API-backed parts of the eight pillars; it does not validate Gemini output quality, external provider availability, every UI interaction, or every feature branch. Those require dedicated deterministic service tests and additional browser scenarios.
 
 ## API contract
 
