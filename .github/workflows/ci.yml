@@ -91,7 +91,7 @@ jobs:
       - name: Run Playwright end-to-end and axe accessibility tests
         run: bun run test:e2e
       - name: Upload coverage to Codecov
-        if: steps.unit_tests.outcome == 'success'
+        if: always() && steps.unit_tests.outcome == 'success'
         uses: codecov/codecov-action@v5
         with:
           files: ./coverage/lcov.info
